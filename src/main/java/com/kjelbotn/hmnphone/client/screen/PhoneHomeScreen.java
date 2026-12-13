@@ -105,16 +105,53 @@ public final class PhoneHomeScreen extends Screen {
             int top = (this.height - PHONE_HEIGHT) / 2;
             int startX = this.width / 2 - (66 * 4 + 8 * 3) / 2;
             int startY = top + 111;
-            int settingsX = startX + 3 * 74;
-            int settingsY = startY + 2 * 82;
-
-            if (mouseX >= settingsX && mouseX <= settingsX + 66
-                    && mouseY >= settingsY && mouseY <= settingsY + 74) {
-                Minecraft.getInstance().setScreen(new PhoneSettingsScreen(this));
-                return true;
+            for (int index = 0; index < 12; index++) {
+                int x = startX + (index % 4) * 74;
+                int y = startY + (index / 4) * 82;
+                if (mouseX >= x && mouseX <= x + 66 && mouseY >= y && mouseY <= y + 74) {
+                    if (index == 11) Minecraft.getInstance().setScreen(new PhoneSettingsScreen(this));
+                    else openApp(index);
+                    return true;
+                }
+            }
+            int dockTop = top + PHONE_HEIGHT - 72;
+            if (mouseY >= dockTop && mouseY <= dockTop + 57) {
+                int dockIndex = (int) ((mouseX - (this.width / 2.0 - 140)) / 70);
+                if (dockIndex >= 0 && dockIndex < 4) {
+                    openApp(dockIndex);
+                    return true;
+                }
             }
         }
         return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    private void openApp(int index) {
+        String[] names = {"Telefon", "Meldinger", "Kart", "YouTube", "Twitch", "Kamera",
+                "Minegram", "SnapCraft", "Nettleser", "App Store", "Musikk"};
+        String[] subtitles = {"Ring spillere med HMN Phone", "SMS og samtaler", "Finn frem i verden",
+                "Videoer fra verden", "Direktesendinger", "Ta bilder i Minecraft",
+                "Del øyeblikk", "Korte bilder og meldinger", "Søk på nettet", "Finn apper",
+                "Musikk og spillelister"};
+        String[] descriptions = {"Tast inn et nummer eller velg en kontakt", "Samtalene dine og nye meldinger",
+                "Kart og posisjoner", "Se videoer med lyd", "Se direktesendinger",
+                "Kameraet ditt", "Del bilder med andre spillere", "Send bilder til venner",
+                "Nettleser", "Apper til HMN Phone", "Spill av musikk"};
+        String[][] actions = {
+                {"Tastatur", "Siste anrop", "Talepost"},
+                {"Ny melding", "Innboks", "Sendt"},
+                {"Åpne kart", "Markører"},
+                {"Utforsk videoer", "Abonnementer"},
+                {"Se direktesendinger", "Følger"},
+                {"Ta bilde", "Bilder"},
+                {"Ny publisering", "Aktivitetsfeed"},
+                {"Ta bilde", "Send til kontakt"},
+                {"Søk"},
+                {"Installerte apper", "Butikk"},
+                {"Spilles nå", "Spillelister"}
+        };
+        Minecraft.getInstance().setScreen(new PhoneAppScreen(this, names[index], subtitles[index],
+                descriptions[index], actions[index]));
     }
 
     @Override
