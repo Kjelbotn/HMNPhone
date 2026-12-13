@@ -3,6 +3,9 @@ package com.kjelbotn.hmnphone.client.screen;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
+import net.minecraft.resources.ResourceLocation;
 import java.util.Locale;
 
 /** Shared compact phone frame, rounded surfaces and purpose-built app icons. */
@@ -22,7 +25,17 @@ public final class PhoneUi {
             0xFF3987D8, 0xFFB76CE0, 0xFF65758A
     };
 
+    public static final ResourceLocation PHONE_FONT = ResourceLocation.fromNamespaceAndPath("hmnphone", "phone");
+
     private PhoneUi() {}
+
+    public static void drawString(GuiGraphics g, Font font, String text, int x, int y, int color, boolean shadow) {
+        g.drawString(font, Component.literal(text).setStyle(Style.EMPTY.withFont(PHONE_FONT)), x, y, color, shadow);
+    }
+
+    public static void drawCenteredString(GuiGraphics g, Font font, String text, int x, int y, int color) {
+        g.drawCenteredString(font, Component.literal(text).setStyle(Style.EMPTY.withFont(PHONE_FONT)), x, y, color);
+    }
 
     public static int left(int screenWidth) {
         return screenWidth - WIDTH - MARGIN;
