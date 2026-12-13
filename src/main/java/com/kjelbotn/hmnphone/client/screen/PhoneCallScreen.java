@@ -44,7 +44,7 @@ public final class PhoneCallScreen extends Screen {
     }
 
     private void addButton(String label, int x, int y, int width, int height, Runnable action) {
-        addRenderableWidget(Button.builder(Component.literal(label), button -> action.run())
+        addRenderableWidget(Button.builder(Component.literal(label).withStyle(style -> style.withFont(PhoneUi.PHONE_FONT)), button -> action.run())
                 .bounds(x, y, width, height).build());
     }
 
