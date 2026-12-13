@@ -39,7 +39,7 @@ public final class PhoneSettingsScreen extends Screen {
             PhoneClientConfig.VIBRATION_ENABLED.set(!PhoneClientConfig.VIBRATION_ENABLED.get());
         });
 
-        addRenderableWidget(Button.builder(Component.literal("‹  Tilbake"), button -> onClose())
+        addRenderableWidget(Button.builder(Component.literal("‹  Tilbake").withStyle(style -> style.withFont(PhoneUi.PHONE_FONT)), button -> onClose())
                 .bounds(x, top + 204, buttonWidth, 17).build());
     }
 
@@ -67,7 +67,7 @@ public final class PhoneSettingsScreen extends Screen {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         PhoneUi.drawPhone(graphics, font, left, top, "Innstillinger", "Tilpass HMN Phone", PhoneClientConfig.DARK_MODE.get());
         int secondary = PhoneClientConfig.DARK_MODE.get() ? 0xFF9EADC1 : 0xFF66768C;
-        graphics.drawString(font, "UTSEENDE OG BRUK", left + 13, top + 58, secondary, false);
+        PhoneUi.drawString(graphics, font, "UTSEENDE OG BRUK", left + 13, top + 58, secondary, false);
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 
