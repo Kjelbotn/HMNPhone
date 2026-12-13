@@ -152,6 +152,30 @@ public final class PhoneAppScreen extends Screen {
         graphics.drawCenteredString(font, subtitle, width / 2, top + 76, secondary);
         graphics.fill(left + 20, top + 112, right - 20, top + 185, dark ? 0xFF202938 : 0xFFE1E8F1);
         graphics.drawCenteredString(font, description, width / 2, top + 139, dark ? 0xFFE6EAF2 : 0xFF263247);
+        if (appId >= 0 && appId <= 4) {
+            graphics.drawString(font, "MITT NUMMER: " + PhoneClientData.number(), left + 24, top + 171, secondary, false);
+            java.util.List<String> rows = switch (appId) {
+                case 2 -> PhoneClientData.contacts();
+                case 3 -> PhoneClientData.calls();
+                case 4 -> java.util.List.of("Uleste meldinger: " + PhoneClientData.unread(), "Ubesvarte anrop: " + PhoneClientData.missed());
+                case 1 -> PhoneClientData.messages();
+                default -> java.util.List.of();
+            };
+            int listY = appId == 1 || appId == 2 ? top + 350 : top + 275;
+            int maxRows = appId == 3 ? 7 : appId == 1 || appId == 2 ? 4 : 5;
+            if (!PhoneClientData.loaded()) {
+                graphics.drawString(font, "Henter data fra serveren…", left + 24, listY, secondary, false);
+            } else if (rows.isEmpty() && appId != 0) {
+                graphics.drawString(font, "Ingen oppføringer ennå.", left + 24, listY, secondary, false);
+            } else {
+                int first = Math.max(0, rows.size() - maxRows);
+                for (int i = first; i < rows.size(); i++) {
+                    String line = font.plainSubstrByWidth(rows.get(i), 250);
+                    graphics.drawString(font, line, left + 24, listY + (i - first) * 15, primary, false);
+                }
+            }
+            if (appId == 0) graphics.drawCenteredString(font, "Ditt nummer: " + PhoneClientData.number(), width / 2, top + 205, primary);
+        }
         if (appId == 0 || appId == 1 || appId == 2) graphics.drawString(font, "NUMMER", left + 28, top + 192, secondary);
         if (appId == 1) graphics.drawString(font, "MELDING", left + 28, top + 229, secondary);
         super.render(graphics, mouseX, mouseY, partialTick);
