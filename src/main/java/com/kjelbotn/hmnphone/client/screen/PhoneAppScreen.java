@@ -111,7 +111,6 @@ public final class PhoneAppScreen extends Screen {
             return;
         }
         runCommand(prefix + number());
-        PhoneNetwork.requestSnapshot(appId);
     }
 
     private void runMessageCommand() {
@@ -121,7 +120,6 @@ public final class PhoneAppScreen extends Screen {
         }
         runCommand("phone message " + number() + " " + message());
         messageField.setValue("");
-        PhoneNetwork.requestSnapshot(appId);
     }
 
     private void showLocalError(String text) {
@@ -134,6 +132,7 @@ public final class PhoneAppScreen extends Screen {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player != null && minecraft.player.connection != null) {
             minecraft.player.connection.sendCommand(command);
+            if (appId >= 0 && appId <= 4) PhoneNetwork.requestSnapshot(appId);
         }
     }
 
