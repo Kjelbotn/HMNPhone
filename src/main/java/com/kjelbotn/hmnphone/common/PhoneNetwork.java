@@ -130,6 +130,8 @@ public final class PhoneNetwork {
         root.addProperty("phoneName", data.phoneName(player.getUUID()));
         root.addProperty("minegramRegistered", data.hasSocialAccount(player.getUUID(), "minegram"));
         root.addProperty("snapcraftRegistered", data.hasSocialAccount(player.getUUID(), "snapcraft"));
+        root.addProperty("minegramUsername", data.socialUsername(player.getUUID(), "minegram"));
+        root.addProperty("snapcraftUsername", data.socialUsername(player.getUUID(), "snapcraft"));
         JsonArray choices = new JsonArray();
         if (!data.isSetupComplete(player.getUUID())) data.getNumberChoices(player.getUUID()).forEach(choices::add);
         root.add("numberChoices", choices);
