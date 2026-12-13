@@ -7,6 +7,9 @@ import com.kjelbotn.hmnphone.common.PhoneNetwork;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Component;
 
 /**
@@ -17,6 +20,11 @@ public final class PhoneHomeScreen extends Screen {
     private static final int PHONE_WIDTH = 310;
     private static final int PHONE_HEIGHT = 470;
     private long lastSnapshotRequest;
+    private enum Stage { OFF, WELCOME, SETUP, HOME }
+    private Stage stage = Stage.OFF;
+    private EditBox displayNameField;
+    private String selectedNumber = "";
+    private boolean setupSubmitted;
 
     public PhoneHomeScreen() {
         super(Component.literal("HMN Phone"));
@@ -28,14 +36,33 @@ public final class PhoneHomeScreen extends Screen {
         lastSnapshotRequest = System.currentTimeMillis();
     }
 
+    private void enterSetup() {
+        stage = Stage.SETUP;
+        clearWidgets();
+        displayNameField = new EditBox(font, width / 2 - 112, height / 2 + 36, 224, 22, Component.literal("Navn"));
+        displayNameField.setMaxLength(24);
+        displayNameField.setHint(Component.literal("Navnet ditt på mobilen"));
+        addRenderableWidget(displayNameField);
+    }
+
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         long now = System.currentTimeMillis();
+        if (stage == Stage.SETUP && PhoneClientData.setupComplete()) {
+            stage = Stage.HOME;
+            setupSubmitted = false;
+            clearWidgets();
+        }
         if (now - lastSnapshotRequest >= 2500L) {
             PhoneNetwork.requestSnapshot(4);
             lastSnapshotRequest = now;
         }
         this.renderBackground(graphics, mouseX, mouseY, partialTick);
+
+        if (stage == Stage.OFF || stage == Stage.WELCOME || stage == Stage.SETUP) {
+            renderOnboarding(graphics, mouseX, mouseY, partialTick);
+            return;
+        }
 
         int left = (this.width - PHONE_WIDTH) / 2;
         int top = (this.height - PHONE_HEIGHT) / 2;
@@ -108,6 +135,48 @@ public final class PhoneHomeScreen extends Screen {
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 
+    private void renderOnboarding(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        int left = (width - PHONE_WIDTH) / 2;
+        int top = (height - PHONE_HEIGHT) / 2;
+        int right = left + PHONE_WIDTH;
+        int bottom = top + PHONE_HEIGHT;
+        graphics.fill(left - 4, top - 4, right + 4, bottom + 4, 0xFF08090D);
+        graphics.fill(left, top, right, bottom, 0xFF101722);
+        graphics.drawCenteredString(font, "HMN", width / 2, top + 35, 0xFFB8C5D8);
+
+        if (stage == Stage.OFF) {
+            graphics.drawCenteredString(font, "HMN Phone", width / 2, top + 170, 0xFFFFFFFF);
+            graphics.drawCenteredString(font, "Telefonen er slått av", width / 2, top + 195, 0xFF9CA9BD);
+            graphics.fill(width / 2 - 38, top + 245, width / 2 + 38, top + 321, 0xFF263448);
+            graphics.fill(width / 2 - 34, top + 249, width / 2 + 34, top + 317, 0xFF35B96F);
+            graphics.drawCenteredString(font, "⏻", width / 2, top + 270, 0xFFFFFFFF);
+            graphics.drawCenteredString(font, "Trykk for å slå på", width / 2, top + 340, 0xFFE6EAF2);
+        } else if (stage == Stage.WELCOME) {
+            graphics.drawCenteredString(font, "Velkommen!", width / 2, top + 145, 0xFFFFFFFF);
+            graphics.drawCenteredString(font, "La oss sette opp din HMN Phone.", width / 2, top + 177, 0xFFB8C5D8);
+            graphics.drawCenteredString(font, "Du får ditt eget nummer og navn.", width / 2, top + 198, 0xFFB8C5D8);
+            graphics.fill(width / 2 - 105, top + 260, width / 2 + 105, top + 300, 0xFF35B96F);
+            graphics.drawCenteredString(font, "Start oppsett", width / 2, top + 274, 0xFFFFFFFF);
+        } else {
+            graphics.drawCenteredString(font, "Sett opp mobilen", width / 2, top + 68, 0xFFFFFFFF);
+            graphics.drawCenteredString(font, "Velg visningsnavn og telefonnummer", width / 2, top + 91, 0xFFB8C5D8);
+            graphics.drawString(font, "NAVN", left + 42, top + 118, 0xFF9CA9BD);
+            graphics.drawString(font, "VELG ET NUMMER", left + 42, top + 174, 0xFF9CA9BD);
+            var choices = PhoneClientData.numberChoices();
+            for (int i = 0; i < choices.size(); i++) {
+                int y = top + 197 + i * 31;
+                boolean selected = choices.get(i).equals(selectedNumber);
+                graphics.fill(left + 38, y, right - 38, y + 25, selected ? 0xFF267A55 : 0xFF263448);
+                graphics.drawString(font, choices.get(i), left + 50, y + 8, 0xFFFFFFFF);
+                if (selected) graphics.drawString(font, "✓", right - 58, y + 7, 0xFFFFFFFF);
+            }
+            if (choices.isEmpty()) graphics.drawCenteredString(font, "Henter ledige numre…", width / 2, top + 220, 0xFFB8C5D8);
+            graphics.fill(left + 38, bottom - 54, right - 38, bottom - 20, 0xFF35B96F);
+            graphics.drawCenteredString(font, setupSubmitted ? "Lagrer oppsett…" : "Fullfør oppsett", width / 2, bottom - 42, 0xFFFFFFFF);
+        }
+        super.render(graphics, mouseX, mouseY, partialTick);
+    }
+
     private static String appSymbol(int index) {
         return switch (index) {
             case 0 -> "☎";
@@ -131,6 +200,41 @@ public final class PhoneHomeScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == 0 && stage != Stage.HOME) {
+            int top = (height - PHONE_HEIGHT) / 2;
+            if (stage == Stage.OFF && mouseX >= width / 2 - 45 && mouseX <= width / 2 + 45
+                    && mouseY >= top + 240 && mouseY <= top + 325) {
+                stage = PhoneClientData.loaded() && PhoneClientData.setupComplete() ? Stage.HOME : Stage.WELCOME;
+                return true;
+            }
+            if (stage == Stage.WELCOME && mouseY >= top + 250 && mouseY <= top + 310) {
+                enterSetup();
+                return true;
+            }
+            if (stage == Stage.SETUP) {
+                var choices = PhoneClientData.numberChoices();
+                for (int i = 0; i < choices.size(); i++) {
+                    int y = top + 197 + i * 31;
+                    if (mouseY >= y && mouseY <= y + 25) {
+                        selectedNumber = choices.get(i);
+                        return true;
+                    }
+                }
+                if (mouseY >= height / 2 + 181 && mouseY <= height / 2 + 215 && !setupSubmitted) {
+                    String name = displayNameField == null ? "" : displayNameField.getValue().strip();
+                    if (name.isBlank() || selectedNumber.isBlank()) {
+                        if (minecraft != null && minecraft.player != null)
+                            minecraft.player.displayClientMessage(Component.literal("§cVelg navn og telefonnummer først."), false);
+                    } else {
+                        setupSubmitted = true;
+                        PhoneNetwork.sendAction("setup", selectedNumber, name);
+                        PhoneNetwork.requestSnapshot(4);
+                    }
+                    return true;
+                }
+                return super.mouseClicked(mouseX, mouseY, button);
+            }
+        }
         if (button == 0) {
             int top = (this.height - PHONE_HEIGHT) / 2;
             int startX = this.width / 2 - (66 * 4 + 8 * 3) / 2;
