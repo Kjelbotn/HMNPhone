@@ -216,7 +216,10 @@ public final class PhoneAppScreen extends Screen {
                         return true;
                     }
                 } else {
-                    var entries = PhoneClientData.messageEntries();
+                    var entries = PhoneClientData.messageEntries().stream()
+                            .filter(item -> selectedConversationNumber.isBlank()
+                                    || item.number().replace(" ", "").equals(selectedConversationNumber))
+                            .toList();
                     int first = Math.max(0, entries.size() - maxRows);
                     int index = first + row;
                     if (index >= 0 && index < entries.size()) {
