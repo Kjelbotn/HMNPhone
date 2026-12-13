@@ -1,8 +1,8 @@
 package com.kjelbotn.hmnphone.client.screen;
 
-import com.kjelbotn.hmnphone.config.PhoneClientConfig;
 import com.kjelbotn.hmnphone.client.PhoneClientData;
 import com.kjelbotn.hmnphone.common.PhoneNetwork;
+import com.kjelbotn.hmnphone.config.PhoneClientConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -10,7 +10,7 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
-/** In-phone app pages backed by server-authoritative phone actions. */
+/** Compact in-phone app pages with server-backed phone actions. */
 public final class PhoneAppScreen extends Screen {
     private final Screen home;
     private final String appName;
@@ -37,73 +37,54 @@ public final class PhoneAppScreen extends Screen {
 
     @Override
     protected void init() {
-        left = width - 330;
-        top = height - 490;
+        left = PhoneUi.left(width);
+        top = PhoneUi.top(height);
         if (appId >= 0 && appId <= 4) {
             PhoneNetwork.requestSnapshot(appId);
             lastSnapshotRequest = System.currentTimeMillis();
         }
+
         if (appId == 0 || appId == 1 || appId == 2) {
-            numberField = new EditBox(font, left + 28, top + 205, 254, 25, Component.literal("Telefonnummer"));
+            numberField = new EditBox(font, left + 13, top + 66, PhoneUi.WIDTH - 26, 17, Component.literal("Telefonnummer"));
             numberField.setMaxLength(16);
-            numberField.setHint(Component.literal("461 25 167"));
+            numberField.setHint(Component.literal("123 45 678"));
             addRenderableWidget(numberField);
         }
         if (appId == 1) {
-            messageField = new EditBox(font, left + 28, top + 240, 254, 25, Component.literal("Melding"));
+            messageField = new EditBox(font, left + 13, top + 88, PhoneUi.WIDTH - 26, 17, Component.literal("Melding"));
             messageField.setMaxLength(500);
-            messageField.setHint(Component.literal("Skriv en melding…"));
+            messageField.setHint(Component.literal("Skriv en SMS…"));
             addRenderableWidget(messageField);
-        }
-        if (appId == 0) {
+            addAction("Send SMS", left + 13, top + 111, PhoneUi.WIDTH - 26, 18, this::runMessageCommand);
+        } else if (appId == 0) {
             addDialPad();
-            addAction("Ring", left + 28, top + 355, 122, 27, () -> runNumberCommand("phone call "));
-            addAction("Samtalelogg", left + 160, top + 355, 122, 27, () -> openRelatedApp(3));
-            addAction("Svar", left + 28, top + 388, 78, 25, () -> runCommand("phone call answer"));
-            addAction("Avvis", left + 110, top + 388, 78, 25, () -> runCommand("phone call decline"));
-            addAction("Avslutt", left + 192, top + 388, 90, 25, () -> runCommand("phone call end"));
-        } else if (appId == 1) {
-            addAction("Send SMS", left + 28, top + 275, 254, 29, this::runMessageCommand);
-            addAction("Alle meldinger", left + 28, top + 311, 254, 29, () -> { selectedConversationNumber = ""; PhoneNetwork.requestSnapshot(appId); });
+            addAction("Ring", left + 13, top + 171, PhoneUi.WIDTH - 26, 19, this::runCall);
         } else if (appId == 2) {
-            addAction("Legg til kontakt", left + 28, top + 245, 254, 29, () -> runNumberCommand("phone contact add "));
-            addAction("Fjern kontakt", left + 28, top + 280, 254, 29, () -> runNumberCommand("phone contact remove "));
-            addAction("Vis kontakter", left + 28, top + 315, 254, 29, () -> PhoneNetwork.requestSnapshot(appId));
+            addAction("Legg til kontakt", left + 13, top + 88, PhoneUi.WIDTH - 26, 18,
+                    () -> runNumberAction("contact_add"));
+            addAction("Fjern kontakt", left + 13, top + 109, PhoneUi.WIDTH - 26, 18,
+                    () -> runNumberAction("contact_remove"));
         } else if (appId == 3) {
-            addAction("Oppdater", left + 28, top + 230, 254, 30, () -> PhoneNetwork.requestSnapshot(appId));
+            addAction("Oppdater", left + 13, top + 224, PhoneUi.WIDTH - 26, 18,
+                    () -> PhoneNetwork.requestSnapshot(appId));
         } else if (appId == 4) {
-            addAction("Oppdater varsler", left + 28, top + 230, 254, 30, () -> PhoneNetwork.requestSnapshot(appId));
-            addAction("Åpne innboks", left + 28, top + 267, 254, 30, () -> openRelatedApp(1));
+            addAction("Åpne meldinger", left + 13, top + 106, PhoneUi.WIDTH - 26, 19, () -> openRelatedApp(1));
+            addAction("Samtalelogg", left + 13, top + 130, PhoneUi.WIDTH - 26, 19, () -> openRelatedApp(3));
         } else {
-            for (int i = 0; i < actions.length && i < 4; i++) {
-                Button unavailable = Button.builder(Component.literal(actions[i] + " · Kommer senere"), button -> {})
-                        .bounds(left + 28, top + 230 + i * 36, 254, 29).build();
-                unavailable.active = false;
-                addRenderableWidget(unavailable);
-            }
+            addAction("Tilgjengelig senere", left + 13, top + 118, PhoneUi.WIDTH - 26, 19, () -> {});
         }
-        addRenderableWidget(Button.builder(Component.literal("‹  Hjem"), button -> onClose())
-                .bounds(left + 28, top + 430, 254, 25).build());
-    }
 
-    private void openRelatedApp(int target) {
-        String[] names = {"Telefon", "Meldinger", "Kontakter", "Samtalelogg", "Varsler"};
-        String[] subtitles = {"Ring spillere med HMN Phone", "SMS og samtaler", "Dine lagrede kontakter",
-                "Innkommende og utgående anrop", "Nye meldinger og anrop"};
-        String[] descriptions = {"Tast inn et nummer eller bruk snarveiene", "Send SMS til andre spillere",
-                "Administrer telefonkontaktene dine", "Se hvem du har ringt og hvem som har ringt deg",
-                "Hold oversikt over aktivitet på telefonen"};
-        Minecraft.getInstance().setScreen(new PhoneAppScreen(home, names[target], subtitles[target],
-                descriptions[target], target));
+        addRenderableWidget(Button.builder(Component.literal("‹  Hjem"), button -> onClose())
+                .bounds(left + 13, top + 236, PhoneUi.WIDTH - 26, 18).build());
     }
 
     private void addDialPad() {
         String[] keys = {"1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "0", "#"};
         for (int i = 0; i < keys.length; i++) {
-            final String key = keys[i];
+            String key = keys[i];
             int column = i % 3;
             int row = i / 3;
-            addAction(key, left + 50 + column * 72, top + 236 + row * 29, 62, 25,
+            addAction(key, left + 20 + column * 37, top + 88 + row * 20, 30, 17,
                     () -> numberField.setValue(numberField.getValue() + key));
         }
     }
@@ -121,20 +102,27 @@ public final class PhoneAppScreen extends Screen {
         return messageField == null ? "" : messageField.getValue().strip();
     }
 
-    private void runNumberCommand(String prefix) {
+    private void runNumberAction(String action) {
         if (!number().matches("\\d{8}")) {
-            showLocalError("Skriv inn et gyldig nummer med 8 siffer.");
+            showError("Nummeret må ha 8 siffer.");
             return;
         }
-        String action = prefix.startsWith("phone call ") ? "call"
-                : prefix.startsWith("phone contact add ") ? "contact_add" : "contact_remove";
         PhoneNetwork.sendAction(action, number(), "");
         PhoneNetwork.requestSnapshot(appId);
     }
 
+    private void runCall() {
+        if (!number().matches("\\d{8}")) {
+            showError("Nummeret må ha 8 siffer.");
+            return;
+        }
+        PhoneNetwork.sendAction("call", number(), "");
+        PhoneNetwork.requestSnapshot(0);
+    }
+
     private void runMessageCommand() {
         if (!number().matches("\\d{8}") || message().isBlank()) {
-            showLocalError("Fyll inn et gyldig nummer og en melding.");
+            showError("Fyll inn nummer og melding.");
             return;
         }
         PhoneNetwork.sendAction("message", number(), message());
@@ -142,21 +130,23 @@ public final class PhoneAppScreen extends Screen {
         PhoneNetwork.requestSnapshot(appId);
     }
 
-    private void showLocalError(String text) {
+    private void showError(String text) {
         if (minecraft != null && minecraft.player != null) {
             minecraft.player.displayClientMessage(Component.literal("§c" + text), false);
         }
     }
 
-    private void runCommand(String command) {
-        String action = switch (command) {
-            case "phone call answer" -> "answer";
-            case "phone call decline" -> "decline";
-            case "phone call end" -> "end";
-            default -> "";
-        };
-        if (!action.isEmpty()) PhoneNetwork.sendAction(action, "", "");
-        if (appId >= 0 && appId <= 4) PhoneNetwork.requestSnapshot(appId);
+    private void openRelatedApp(int target) {
+        String[] names = {"Telefon", "Meldinger", "Kontakter", "Samtalelogg", "Varsler"};
+        String[] subtitles = {"Ring spillere", "SMS og samtaler", "Dine kontakter", "Anropshistorikk", "Aktivitet"};
+        String[] descriptions = {"Tast inn et nummer", "Send SMS", "Administrer kontakter", "Se anrop", "Varsler"};
+        Minecraft.getInstance().setScreen(new PhoneAppScreen(home, names[target], subtitles[target],
+                descriptions[target], target));
+    }
+
+    private static String formatNumber(String value) {
+        if (value == null || value.length() != 8) return value == null ? "" : value;
+        return value.substring(0, 3) + " " + value.substring(3, 5) + " " + value.substring(5);
     }
 
     @Override
@@ -166,63 +156,76 @@ public final class PhoneAppScreen extends Screen {
             PhoneNetwork.requestSnapshot(appId);
             lastSnapshotRequest = now;
         }
-        int right = left + 310;
-        int bottom = top + 470;
-        boolean dark = PhoneClientConfig.DARK_MODE.get();
-        graphics.fill(left - 4, top - 4, right + 4, bottom + 4, 0xFF08090D);
-        graphics.fill(left, top, right, bottom, dark ? 0xFF151923 : 0xFFF0F3F8);
-        graphics.fill(left + 1, top + 1, right - 1, top + 5, 0xFF252D3B);
-        int primary = dark ? 0xFFFFFFFF : 0xFF172033;
-        int secondary = dark ? 0xFF9CA9BD : 0xFF647087;
-        graphics.drawString(font, "09:41", left + 18, top + 15, 0xFFFFFFFF, false);
-        graphics.drawString(font, "HMN", right - 48, top + 15, 0xFFB8C5D8, false);
-        graphics.drawCenteredString(font, appName, left + 155, top + 55, primary);
-        graphics.drawCenteredString(font, subtitle, width / 2, top + 76, secondary);
-        graphics.fill(left + 20, top + 112, right - 20, top + 185, dark ? 0xFF202938 : 0xFFE1E8F1);
-        graphics.drawCenteredString(font, description, width / 2, top + 139, dark ? 0xFFE6EAF2 : 0xFF263247);
-        if (appId >= 0 && appId <= 4) {
-            graphics.drawString(font, "MITT NUMMER: " + PhoneClientData.number(), left + 24, top + 171, secondary, false);
-            java.util.List<String> rows = switch (appId) {
-                case 2 -> PhoneClientData.contacts();
-                case 3 -> PhoneClientData.calls();
-                case 4 -> java.util.List.of("Uleste meldinger: " + PhoneClientData.unread(), "Ubesvarte anrop: " + PhoneClientData.missed());
-                case 1 -> PhoneClientData.messageEntries().stream()
-                        .filter(item -> selectedConversationNumber.isBlank()
-                                || item.number().replace(" ", "").equals(selectedConversationNumber))
-                        .map(item -> (item.incoming() ? "Fra " : "Til ") + item.name() + ": " + item.body())
-                        .toList();
-                default -> java.util.List.of();
-            };
-            int listY = appId == 1 || appId == 2 ? top + 350 : appId == 4 ? top + 310 : top + 275;
-            int maxRows = appId == 3 ? 7 : appId == 1 || appId == 2 ? 4 : 5;
-            if (!PhoneClientData.loaded()) {
-                graphics.drawString(font, "Henter data fra serveren…", left + 24, listY, secondary, false);
-            } else if (rows.isEmpty() && appId != 0) {
-                graphics.drawString(font, "Ingen oppføringer ennå.", left + 24, listY, secondary, false);
-            } else {
-                int first = Math.max(0, rows.size() - maxRows);
-                for (int i = first; i < rows.size(); i++) {
-                    String line = font.plainSubstrByWidth(rows.get(i), 250);
-                    graphics.drawString(font, line, left + 24, listY + (i - first) * 15, primary, false);
-                }
-            }
+
+        PhoneUi.drawPhone(graphics, font, left, top, appName, PhoneClientData.loaded()
+                ? PhoneClientData.number() : "Kobler til mobilen…", PhoneClientConfig.DARK_MODE.get());
+        int primary = PhoneClientConfig.DARK_MODE.get() ? 0xFFEAF0F8 : 0xFF233247;
+        int secondary = PhoneClientConfig.DARK_MODE.get() ? 0xFF9EADC1 : 0xFF66768C;
+
+        if (appId == 0 || appId == 1 || appId == 2) {
+            graphics.drawString(font, "NUMMER", left + 13, top + 56, secondary, false);
         }
-        if (appId == 0 || appId == 1 || appId == 2) graphics.drawString(font, "NUMMER", left + 28, top + 192, secondary);
-        if (appId == 1) graphics.drawString(font, "MELDING", left + 28, top + 229, secondary);
-        if (appId == 1 || appId == 2) graphics.drawString(font,
-                appId == 1 ? (selectedConversationNumber.isBlank() ? "Trykk på en melding for å åpne samtalen." : "Samtale med " + selectedConversationNumber)
-                        : "Trykk på en oppføring for å velge nummer.",
-                left + 24, top + 337, secondary, false);
+
+        if (appId == 1) {
+            graphics.drawString(font, "MELDING", left + 13, top + 79, secondary, false);
+        }
+
+        if (appId == 0) {
+            graphics.drawCenteredString(font, "Tast inn nummer", left + PhoneUi.WIDTH / 2, top + 187, secondary);
+        } else if (appId == 1) {
+            var entries = PhoneClientData.messageEntries().stream()
+                    .filter(item -> selectedConversationNumber.isBlank()
+                            || item.number().replace(" ", "").equals(selectedConversationNumber))
+                    .toList();
+            drawRows(graphics, entries.stream().map(item ->
+                    (item.incoming() ? "Fra " : "Til ") + item.name() + ": " + item.body()).toList(),
+                    top + 141, 6, 12, primary, secondary);
+        } else if (appId == 2) {
+            graphics.drawString(font, "KONTAKTER", left + 13, top + 132, secondary, false);
+            drawRows(graphics, PhoneClientData.contacts(), top + 145, 6, 13, primary, secondary);
+        } else if (appId == 3) {
+            graphics.drawString(font, "SISTE ANROP", left + 13, top + 57, secondary, false);
+            drawRows(graphics, PhoneClientData.calls(), top + 73, 9, 17, primary, secondary);
+        } else if (appId == 4) {
+            graphics.drawCenteredString(font, "Uleste meldinger", left + PhoneUi.WIDTH / 2, top + 72, secondary);
+            graphics.drawCenteredString(font, Integer.toString(PhoneClientData.unread()), left + PhoneUi.WIDTH / 2, top + 87, primary);
+            graphics.drawCenteredString(font, "Ubesvarte anrop", left + PhoneUi.WIDTH / 2, top + 154, secondary);
+            graphics.drawCenteredString(font, Integer.toString(PhoneClientData.missed()), left + PhoneUi.WIDTH / 2, top + 169, primary);
+        } else {
+            graphics.drawCenteredString(font, description, left + PhoneUi.WIDTH / 2, top + 86, primary);
+            graphics.drawCenteredString(font, "Denne appen er under utvikling.", left + PhoneUi.WIDTH / 2, top + 101, secondary);
+        }
+
+        if (!PhoneClientData.loaded() && appId <= 4) {
+            graphics.drawCenteredString(font, "Henter data…", left + PhoneUi.WIDTH / 2, top + 215, secondary);
+        }
         super.render(graphics, mouseX, mouseY, partialTick);
+    }
+
+    private void drawRows(GuiGraphics graphics, java.util.List<String> rows, int y, int maxRows, int step,
+                          int primary, int secondary) {
+        if (rows.isEmpty()) {
+            graphics.drawString(font, "Ingen oppføringer ennå.", left + 13, y, secondary, false);
+            return;
+        }
+        int first = Math.max(0, rows.size() - maxRows);
+        for (int i = first; i < rows.size(); i++) {
+            String line = font.plainSubstrByWidth(rows.get(i), PhoneUi.WIDTH - 26);
+            int lineY = y + (i - first) * step;
+            PhoneUi.fillRounded(graphics, left + 10, lineY - 2, PhoneUi.WIDTH - 20, step - 1, 4,
+                    PhoneClientConfig.DARK_MODE.get() ? 0xFF202B3B : 0xFFE2EAF3);
+            graphics.drawString(font, line, left + 14, lineY, primary, false);
+        }
     }
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button == 0 && (appId == 1 || appId == 2) && numberField != null) {
-            int listY = top + 350;
-            int maxRows = 4;
-            if (mouseX >= left + 18 && mouseX <= left + 292 && mouseY >= listY - 3 && mouseY < listY + maxRows * 15) {
-                int row = (int) ((mouseY - listY) / 15);
+            int listY = appId == 1 ? top + 141 : top + 145;
+            int maxRows = 6;
+            if (mouseX >= left + 10 && mouseX <= left + PhoneUi.WIDTH - 10
+                    && mouseY >= listY - 3 && mouseY < listY + maxRows * 13) {
+                int row = (int) ((mouseY - listY) / 13);
                 if (appId == 2) {
                     var entries = PhoneClientData.contactEntries();
                     int first = Math.max(0, entries.size() - maxRows);
