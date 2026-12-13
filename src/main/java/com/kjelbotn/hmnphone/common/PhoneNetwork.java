@@ -26,6 +26,15 @@ public final class PhoneNetwork {
         @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
     }
 
+    public record PhoneAction(String action, String number, String text) implements CustomPacketPayload {
+        public static final Type<PhoneAction> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(HMNPhone.MOD_ID, "phone_action"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, PhoneAction> STREAM_CODEC =
+                StreamCodec.composite(ByteBufCodecs.STRING_UTF8, PhoneAction::action,
+                        ByteBufCodecs.STRING_UTF8, PhoneAction::number,
+                        ByteBufCodecs.STRING_UTF8, PhoneAction::text, PhoneAction::new);
+        @Override public Type<? extends CustomPacketPayload> type() { return TYPE; }
+    }
+
     public record PhoneSnapshot(String json) implements CustomPacketPayload {
         public static final Type<PhoneSnapshot> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(HMNPhone.MOD_ID, "phone_snapshot"));
         public static final StreamCodec<RegistryFriendlyByteBuf, PhoneSnapshot> STREAM_CODEC =
@@ -36,6 +45,7 @@ public final class PhoneNetwork {
     public static void register(RegisterPayloadHandlersEvent event) {
         var registrar = event.registrar("1");
         registrar.playToServer(RequestSnapshot.TYPE, RequestSnapshot.STREAM_CODEC, PhoneNetwork::handleRequest);
+        registrar.playToServer(PhoneAction.TYPE, PhoneAction.STREAM_CODEC, PhoneNetwork::handleAction);
         registrar.playToClient(PhoneSnapshot.TYPE, PhoneSnapshot.STREAM_CODEC, (payload, context) ->
                 context.enqueueWork(() -> com.kjelbotn.hmnphone.client.PhoneClientData.accept(payload.json())));
     }
@@ -44,12 +54,63 @@ public final class PhoneNetwork {
         PacketDistributor.sendToServer(new RequestSnapshot(appId));
     }
 
+    public static void sendAction(String action, String number, String text) {
+        PacketDistributor.sendToServer(new PhoneAction(action, number == null ? "" : number, text == null ? "" : text));
+    }
+
+    private static void handleAction(PhoneAction action, net.neoforged.neoforge.network.handling.IPayloadContext context) {
+        if (!(context.player() instanceof ServerPlayer player)) return;
+        context.enqueueWork(() -> {
+            PhoneServerData data = PhoneServerData.get(player.server);
+            data.getOrCreatePlayer(player.getUUID(), player.getGameProfile().getName());
+            ServerPlayer other = null;
+            switch (action.action()) {
+                case "message" -> {
+                    if (action.text().isBlank() || action.text().length() > 500) return;
+                    var sent = data.sendMessage(player.getUUID(), action.number(), action.text());
+                    if (sent == null) return;
+                    var recipient = data.findByNumber(action.number());
+                    if (recipient != null) other = player.server.getPlayerList().getPlayer(recipient.id());
+                }
+                case "contact_add", "contact_remove", "call" -> {
+                    var target = data.findByNumber(action.number());
+                    if (target == null || target.id().equals(player.getUUID())) return;
+                    if (action.action().equals("contact_add")) data.addContact(player.getUUID(), target.id());
+                    else if (action.action().equals("contact_remove")) data.removeContact(player.getUUID(), target.id());
+                    else {
+                        ServerPlayer online = player.server.getPlayerList().getPlayer(target.id());
+                        data.addCall(player.getUUID(), target.id(), online == null ? "MISSED_OFFLINE" : "RINGING");
+                        other = online;
+                    }
+                }
+                case "answer", "decline", "end" -> {
+                    PhoneServerData.CallRecord call = action.action().equals("end")
+                            ? data.getActiveCall(player.getUUID()) : data.getIncomingRingingCall(player.getUUID());
+                    if (call == null) return;
+                    if (action.action().equals("answer")) data.updateCallStatus(call.id(), "ANSWERED");
+                    else data.updateCallStatus(call.id(), action.action().equals("decline") ? "DECLINED" : "ENDED");
+                    java.util.UUID otherId = call.caller().equals(player.getUUID()) ? call.recipient() : call.caller();
+                    other = player.server.getPlayerList().getPlayer(otherId);
+                }
+                default -> { return; }
+            }
+            sendSnapshot(player, data);
+            if (other != null) sendSnapshot(other, data);
+        });
+    }
+
     private static void handleRequest(RequestSnapshot request, net.neoforged.neoforge.network.handling.IPayloadContext context) {
         if (!(context.player() instanceof ServerPlayer player)) return;
-        PhoneServerData data = PhoneServerData.get(player.server);
-        PhoneServerData.PlayerPhone account = data.getOrCreatePlayer(player.getUUID(), player.getGameProfile().getName());
-        if (request.appId() == 1) data.markMessagesRead(player.getUUID());
+        context.enqueueWork(() -> {
+            PhoneServerData data = PhoneServerData.get(player.server);
+            data.getOrCreatePlayer(player.getUUID(), player.getGameProfile().getName());
+            if (request.appId() == 1) data.markMessagesRead(player.getUUID());
+            sendSnapshot(player, data);
+        });
+    }
 
+    private static void sendSnapshot(ServerPlayer player, PhoneServerData data) {
+        PhoneServerData.PlayerPhone account = data.getOrCreatePlayer(player.getUUID(), player.getGameProfile().getName());
         JsonObject root = new JsonObject();
         root.addProperty("number", account.number().formatted());
         root.addProperty("unread", data.getUnreadMessageCount(player.getUUID()));
