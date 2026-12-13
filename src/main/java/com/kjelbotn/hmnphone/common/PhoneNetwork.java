@@ -83,12 +83,16 @@ public final class PhoneNetwork {
                         other = online;
                     }
                 }
-                case "answer", "decline", "end" -> {
-                    PhoneServerData.CallRecord call = action.action().equals("end")
-                            ? data.getActiveCall(player.getUUID()) : data.getIncomingRingingCall(player.getUUID());
+                case "answer", "decline", "end", "cancel" -> {
+                    PhoneServerData.CallRecord call = switch (action.action()) {
+                        case "end" -> data.getActiveCall(player.getUUID());
+                        case "cancel" -> data.getOutgoingRingingCall(player.getUUID());
+                        default -> data.getIncomingRingingCall(player.getUUID());
+                    };
                     if (call == null) return;
                     if (action.action().equals("answer")) data.updateCallStatus(call.id(), "ANSWERED");
-                    else data.updateCallStatus(call.id(), action.action().equals("decline") ? "DECLINED" : "ENDED");
+                    else data.updateCallStatus(call.id(), action.action().equals("decline") ? "DECLINED"
+                            : action.action().equals("cancel") ? "CANCELLED" : "ENDED");
                     java.util.UUID otherId = call.caller().equals(player.getUUID()) ? call.recipient() : call.caller();
                     other = player.server.getPlayerList().getPlayer(otherId);
                 }
@@ -163,6 +167,7 @@ public final class PhoneNetwork {
 
         PhoneServerData.CallRecord currentCall = data.getIncomingRingingCall(player.getUUID());
         boolean incomingCall = currentCall != null;
+        if (currentCall == null) currentCall = data.getOutgoingRingingCall(player.getUUID());
         if (currentCall == null) currentCall = data.getActiveCall(player.getUUID());
         if (currentCall != null) {
             java.util.UUID otherId = currentCall.caller().equals(player.getUUID())
