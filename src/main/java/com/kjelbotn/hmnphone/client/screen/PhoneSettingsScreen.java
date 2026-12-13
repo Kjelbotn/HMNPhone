@@ -44,7 +44,7 @@ public final class PhoneSettingsScreen extends Screen {
     }
 
     private void addToggle(int x, int y, int width, Component label, Runnable action) {
-        addRenderableWidget(Button.builder(label, button -> {
+        addRenderableWidget(Button.builder(label.copy().withStyle(style -> style.withFont(PhoneUi.PHONE_FONT)), button -> {
             action.run();
             button.setMessage(labelFor(button.getMessage().getString()));
         }).bounds(x, y, width, 21).build());
