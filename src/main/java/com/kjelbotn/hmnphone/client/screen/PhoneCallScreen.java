@@ -2,15 +2,18 @@ package com.kjelbotn.hmnphone.client.screen;
 
 import com.kjelbotn.hmnphone.client.PhoneClientData;
 import com.kjelbotn.hmnphone.common.PhoneNetwork;
+import com.kjelbotn.hmnphone.config.PhoneClientConfig;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
-/** Full-screen incoming and active call interface. */
+/** Incoming and active call UI rendered inside the same compact phone frame. */
 public final class PhoneCallScreen extends Screen {
     private final Screen returnScreen;
     private String controlsState = "";
+    private int left;
+    private int top;
 
     public PhoneCallScreen(Screen returnScreen) {
         super(Component.literal("HMN Phone · Samtale"));
@@ -19,59 +22,65 @@ public final class PhoneCallScreen extends Screen {
 
     @Override
     protected void init() {
-        int center = width - 175;
-        int top = height - 145;
+        left = PhoneUi.left(width);
+        top = PhoneUi.top(height);
         PhoneClientData.CurrentCall call = PhoneClientData.currentCall();
         controlsState = call == null ? "ended" : call.status() + ":" + call.incoming();
+
         if (call == null) {
-            addRenderableWidget(Button.builder(Component.literal("Lukk"), button -> onClose())
-                    .bounds(center - 90, top + 75, 180, 24).build());
-            return;
-        }
-        if (call.incoming() && "RINGING".equals(call.status())) {
-            addRenderableWidget(Button.builder(Component.literal("Svar"), button ->
-                    PhoneNetwork.sendAction("answer", "", ""))
-                    .bounds(center - 100, top + 75, 95, 30).build());
-            addRenderableWidget(Button.builder(Component.literal("Avvis"), button ->
-                    PhoneNetwork.sendAction("decline", "", ""))
-                    .bounds(center + 5, top + 75, 95, 30).build());
+            addButton("Lukk", left + 13, top + 180, PhoneUi.WIDTH - 26, 21, this::onClose);
+        } else if (call.incoming() && "RINGING".equals(call.status())) {
+            addButton("Svar", left + 13, top + 171, 54, 23, () -> PhoneNetwork.sendAction("answer", "", ""));
+            addButton("Avvis", left + 75, top + 171, 54, 23, () -> PhoneNetwork.sendAction("decline", "", ""));
         } else if ("ANSWERED".equals(call.status())) {
-            addRenderableWidget(Button.builder(Component.literal("Avslutt samtale"), button ->
-                    PhoneNetwork.sendAction("end", "", ""))
-                    .bounds(center - 100, top + 75, 200, 30).build());
+            addButton("Avslutt", left + 13, top + 171, PhoneUi.WIDTH - 26, 23,
+                    () -> PhoneNetwork.sendAction("end", "", ""));
         } else if ("RINGING".equals(call.status())) {
-            addRenderableWidget(Button.builder(Component.literal("Avbryt anrop"), button ->
-                    PhoneNetwork.sendAction("cancel", "", ""))
-                    .bounds(center - 100, top + 75, 200, 30).build());
+            addButton("Avbryt", left + 13, top + 171, PhoneUi.WIDTH - 26, 23,
+                    () -> PhoneNetwork.sendAction("cancel", "", ""));
         } else {
-            addRenderableWidget(Button.builder(Component.literal("Lukk"), button -> onClose())
-                    .bounds(center - 90, top + 75, 180, 24).build());
+            addButton("Lukk", left + 13, top + 180, PhoneUi.WIDTH - 26, 21, this::onClose);
         }
+    }
+
+    private void addButton(String label, int x, int y, int width, int height, Runnable action) {
+        addRenderableWidget(Button.builder(Component.literal(label), button -> action.run())
+                .bounds(x, y, width, height).build());
     }
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        int center = width - 175;
-        int top = height - 145;
-        PhoneClientData.CurrentCall call = PhoneClientData.currentCall();
-        String nextControlsState = call == null ? "ended" : call.status() + ":" + call.incoming();
-        if (!nextControlsState.equals(controlsState)) {
+        PhoneDataCall data = currentCallView();
+        String nextState = data == null ? "ended" : data.status + ":" + data.incoming;
+        if (!nextState.equals(controlsState)) {
             clearWidgets();
             init();
         }
-        graphics.fill(center - 155, top - 125, center + 155, top + 120, 0xFF151923);
-        graphics.drawCenteredString(font, "HMN PHONE", center, top - 100, 0xFF9CA9BD);
-        if (call == null) {
-            graphics.drawCenteredString(font, "Samtalen er avsluttet", center, top - 20, 0xFFFFFFFF);
+
+        PhoneUi.drawPhone(graphics, font, left, top, "Telefon", "Samtale", PhoneClientConfig.DARK_MODE.get());
+        int center = left + PhoneUi.WIDTH / 2;
+        int primary = PhoneClientConfig.DARK_MODE.get() ? 0xFFEAF0F8 : 0xFF233247;
+        int secondary = PhoneClientConfig.DARK_MODE.get() ? 0xFF9EADC1 : 0xFF66768C;
+
+        if (data == null) {
+            graphics.drawCenteredString(font, "Samtalen er avsluttet", center, top + 105, primary);
         } else {
-            graphics.drawCenteredString(font, call.name(), center, top - 45, 0xFFFFFFFF);
-            graphics.drawCenteredString(font, call.number(), center, top - 22, 0xFFB8C5D8);
-            String state = call.incoming() && "RINGING".equals(call.status())
-                    ? "Innkommende anrop…" : "ANSWERED".equals(call.status()) ? "Samtalen er tilkoblet" : "Ringer…";
-            graphics.drawCenteredString(font, state, center, top + 12, 0xFF9CA9BD);
+            graphics.drawCenteredString(font, "●", center, top + 72, 0xFF28C477);
+            graphics.drawCenteredString(font, data.name, center, top + 103, primary);
+            graphics.drawCenteredString(font, data.number, center, top + 121, secondary);
+            String state = data.incoming && "RINGING".equals(data.status) ? "Innkommende anrop"
+                    : "ANSWERED".equals(data.status) ? "Tilkoblet" : "Ringer…";
+            graphics.drawCenteredString(font, state, center, top + 146, secondary);
         }
         super.render(graphics, mouseX, mouseY, partialTick);
     }
+
+    private PhoneDataCall currentCallView() {
+        PhoneClientData.CurrentCall call = PhoneClientData.currentCall();
+        return call == null ? null : new PhoneDataCall(call.name(), call.number(), call.status(), call.incoming());
+    }
+
+    private record PhoneDataCall(String name, String number, String status, boolean incoming) {}
 
     @Override
     public void onClose() {
@@ -79,7 +88,5 @@ public final class PhoneCallScreen extends Screen {
     }
 
     @Override
-    public boolean isPauseScreen() {
-        return false;
-    }
+    public boolean isPauseScreen() { return false; }
 }
