@@ -21,7 +21,7 @@ public final class PhoneAppScreen extends Screen {
     private EditBox numberField;
     private EditBox messageField;
     private int left;
-    private int top;
+    private int top;\n    private long lastSnapshotRequest;
 
     public PhoneAppScreen(Screen home, String appName, String subtitle, String description, int appId, String... actions) {
         super(Component.literal(appName));
@@ -37,7 +37,7 @@ public final class PhoneAppScreen extends Screen {
     protected void init() {
         left = (width - 310) / 2;
         top = (height - 470) / 2;
-        if (appId >= 0 && appId <= 4) PhoneNetwork.requestSnapshot(appId);
+        if (appId >= 0 && appId <= 4) {\n            PhoneNetwork.requestSnapshot(appId);\n            lastSnapshotRequest = System.currentTimeMillis();\n        }
         if (appId == 0 || appId == 1 || appId == 2) {
             numberField = new EditBox(font, left + 28, top + 205, 254, 25, Component.literal("Telefonnummer"));
             numberField.setMaxLength(16);
