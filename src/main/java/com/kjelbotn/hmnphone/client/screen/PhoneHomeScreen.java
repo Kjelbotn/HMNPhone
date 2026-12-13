@@ -150,7 +150,7 @@ public final class PhoneHomeScreen extends Screen {
 
         PhoneUi.fillRounded(g, left + 9, top + 200, PhoneUi.WIDTH - 18, 18, 8,
                 PhoneClientConfig.DARK_MODE.get() ? 0xFF303D50 : 0xFFDCE5F0);
-        String[] dock = {"Telefon", "SMS", "Kont."};
+        String[] dock = {"Tlf", "SMS", "Kont"};
         for (int i = 0; i < 3; i++) {
             g.drawCenteredString(font, dock[i], left + 29 + i * 32, top + 206,
                     PhoneClientConfig.DARK_MODE.get() ? 0xFFF5F7FB : 0xFF263448);
