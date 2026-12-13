@@ -70,7 +70,7 @@ public final class PhoneServerData extends SavedData {
     }
 
     private static boolean hasValidPrefix(String digits) {
-        return digits != null && digits.matches("[49]\\\\d{7}");
+        return digits != null && digits.matches("[49]\\d{7}");
     }
 
     public boolean isSetupComplete(UUID player) { return setupComplete.contains(player); }
