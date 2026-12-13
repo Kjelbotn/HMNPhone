@@ -8,7 +8,7 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
-/** In-phone app page. Core phone actions are sent through the server's command dispatcher. */
+/** In-phone app pages. Actions currently call the server-side phone commands. */
 public final class PhoneAppScreen extends Screen {
     private final Screen home;
     private final String appName;
@@ -47,35 +47,51 @@ public final class PhoneAppScreen extends Screen {
             messageField.setHint(Component.literal("Skriv en melding…"));
             addRenderableWidget(messageField);
         }
-
         if (appId == 0) {
-            addAction("Ring", top + 245, () -> runNumberCommand("phone call "));
-            addAction("Svar på anrop", top + 282, () -> runCommand("phone call answer"));
-            addAction("Avvis anrop", top + 319, () -> runCommand("phone call decline"));
-            addAction("Avslutt samtale", top + 356, () -> runCommand("phone call end"));
-            addAction("Samtalelogg", top + 393, () -> runCommand("phone history"));
+            addDialPad();
+            addAction("Ring", left + 28, top + 355, 122, 27, () -> runNumberCommand("phone call "));
+            addAction("Samtalelogg", left + 160, top + 355, 122, 27, () -> runCommand("phone history"));
+            addAction("Svar", left + 28, top + 388, 78, 25, () -> runCommand("phone call answer"));
+            addAction("Avvis", left + 110, top + 388, 78, 25, () -> runCommand("phone call decline"));
+            addAction("Avslutt", left + 192, top + 388, 90, 25, () -> runCommand("phone call end"));
         } else if (appId == 1) {
-            addAction("Send SMS", top + 275, () -> runMessageCommand());
-            addAction("Åpne innboks", top + 312, () -> runCommand("phone inbox"));
+            addAction("Send SMS", left + 28, top + 275, 254, 29, this::runMessageCommand);
+            addAction("Åpne innboks", left + 28, top + 311, 254, 29, () -> runCommand("phone inbox"));
         } else if (appId == 2) {
-            addAction("Legg til kontakt", top + 245, () -> runNumberCommand("phone contact add "));
-            addAction("Fjern kontakt", top + 282, () -> runNumberCommand("phone contact remove "));
-            addAction("Vis kontakter", top + 319, () -> runCommand("phone contact list"));
+            addAction("Legg til kontakt", left + 28, top + 245, 254, 29, () -> runNumberCommand("phone contact add "));
+            addAction("Fjern kontakt", left + 28, top + 280, 254, 29, () -> runNumberCommand("phone contact remove "));
+            addAction("Vis kontakter", left + 28, top + 315, 254, 29, () -> runCommand("phone contact list"));
+        } else if (appId == 3) {
+            addAction("Vis samtaleloggen", left + 28, top + 230, 254, 30, () -> runCommand("phone history"));
+        } else if (appId == 4) {
+            addAction("Oppdater varsler", left + 28, top + 230, 254, 30, () -> runCommand("phone history"));
+            addAction("Åpne innboks", left + 28, top + 267, 254, 30, () -> runCommand("phone inbox"));
         } else {
             for (int i = 0; i < actions.length && i < 4; i++) {
                 Button unavailable = Button.builder(Component.literal(actions[i] + " · Kommer senere"), button -> {})
-                        .bounds(left + 28, top + 220 + i * 38, 254, 30).build();
+                        .bounds(left + 28, top + 230 + i * 36, 254, 29).build();
                 unavailable.active = false;
                 addRenderableWidget(unavailable);
             }
         }
         addRenderableWidget(Button.builder(Component.literal("‹  Hjem"), button -> onClose())
-                .bounds(left + 28, top + 430, 254, 26).build());
+                .bounds(left + 28, top + 430, 254, 25).build());
     }
 
-    private void addAction(String label, int y, Runnable action) {
+    private void addDialPad() {
+        String[] keys = {"1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "0", "#"};
+        for (int i = 0; i < keys.length; i++) {
+            final String key = keys[i];
+            int column = i % 3;
+            int row = i / 3;
+            addAction(key, left + 50 + column * 72, top + 236 + row * 29, 62, 25,
+                    () -> numberField.setValue(numberField.getValue() + key));
+        }
+    }
+
+    private void addAction(String label, int x, int y, int width, int height, Runnable action) {
         addRenderableWidget(Button.builder(Component.literal(label), button -> action.run())
-                .bounds(left + 28, y, 254, 30).build());
+                .bounds(x, y, width, height).build());
     }
 
     private String number() {
@@ -88,8 +104,7 @@ public final class PhoneAppScreen extends Screen {
 
     private void runNumberCommand(String prefix) {
         if (!number().matches("\\d{8}")) {
-            Minecraft.getInstance().player.displayClientMessage(
-                    Component.literal("§cSkriv inn et gyldig nummer med 8 siffer."), false);
+            showLocalError("Skriv inn et gyldig nummer med 8 siffer.");
             return;
         }
         runCommand(prefix + number());
@@ -97,11 +112,17 @@ public final class PhoneAppScreen extends Screen {
 
     private void runMessageCommand() {
         if (!number().matches("\\d{8}") || message().isBlank()) {
-            Minecraft.getInstance().player.displayClientMessage(
-                    Component.literal("§cFyll inn et gyldig nummer og en melding."), false);
+            showLocalError("Fyll inn et gyldig nummer og en melding.");
             return;
         }
         runCommand("phone message " + number() + " " + message());
+        messageField.setValue("");
+    }
+
+    private void showLocalError(String text) {
+        if (minecraft != null && minecraft.player != null) {
+            minecraft.player.displayClientMessage(Component.literal("§c" + text), false);
+        }
     }
 
     private void runCommand(String command) {
@@ -128,9 +149,7 @@ public final class PhoneAppScreen extends Screen {
         graphics.drawCenteredString(font, subtitle, width / 2, top + 76, secondary);
         graphics.fill(left + 20, top + 112, right - 20, top + 185, dark ? 0xFF202938 : 0xFFE1E8F1);
         graphics.drawCenteredString(font, description, width / 2, top + 139, dark ? 0xFFE6EAF2 : 0xFF263247);
-        if (appId == 0 || appId == 1 || appId == 2) {
-            graphics.drawString(font, "NUMMER", left + 28, top + 192, secondary);
-        }
+        if (appId == 0 || appId == 1 || appId == 2) graphics.drawString(font, "NUMMER", left + 28, top + 192, secondary);
         if (appId == 1) graphics.drawString(font, "MELDING", left + 28, top + 229, secondary);
         super.render(graphics, mouseX, mouseY, partialTick);
     }
