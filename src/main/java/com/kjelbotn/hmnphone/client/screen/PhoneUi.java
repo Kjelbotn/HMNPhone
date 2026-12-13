@@ -10,7 +10,7 @@ public final class PhoneUi {
     public static final int WIDTH = 124;
     public static final int HEIGHT = 230;
     public static final int MARGIN = 12;
-    public static final int ICON_SIZE = 20;
+    public static final int ICON_SIZE = 21;
     public static final int GRID_START_Y = 44;
     public static final int GRID_STEP_X = 35;
     public static final int GRID_STEP_Y = 29;
@@ -33,26 +33,38 @@ public final class PhoneUi {
     }
 
     public static void drawPhone(GuiGraphics g, Font font, int x, int y, String title, String subtitle, boolean dark) {
-        fillRounded(g, x - 4, y - 4, WIDTH + 8, HEIGHT + 8, 17, 0x90000000);
-        fillRounded(g, x - 2, y - 2, WIDTH + 4, HEIGHT + 4, 17, 0xFF05070B);
-        fillRounded(g, x, y, WIDTH, HEIGHT, 15, dark ? 0xFF111722 : 0xFFEAF0F7);
-        fillRounded(g, x + 3, y + 3, WIDTH - 6, HEIGHT - 6, 13, dark ? 0xFF171F2C : 0xFFF7F9FC);
+        // Premium glass-and-metal device frame with a soft shadow and fine bezel.
+        fillRounded(g, x - 5, y - 5, WIDTH + 10, HEIGHT + 10, 19, 0x65000000);
+        fillRounded(g, x - 3, y - 3, WIDTH + 6, HEIGHT + 6, 18, 0xFF080B12);
+        fillRounded(g, x - 1, y - 1, WIDTH + 2, HEIGHT + 2, 17, dark ? 0xFF465064 : 0xFFB7C2D0);
+        fillRounded(g, x, y, WIDTH, HEIGHT, 16, dark ? 0xFF0A101A : 0xFFF8FAFD);
+        fillRounded(g, x + 2, y + 2, WIDTH - 4, HEIGHT - 4, 15, dark ? 0xFF111B2A : 0xFFEAF0F8);
+        // Subtle wallpaper gradient, rather than a flat pixel-art panel.
+        for (int row = 0; row < HEIGHT - 8; row++) {
+            float t = row / (float) HEIGHT;
+            int topColor = dark ? 0xFF17283E : 0xFFF3F7FC;
+            int bottomColor = dark ? 0xFF101A2A : 0xFFE0EAF5;
+            g.fill(x + 4, y + 4 + row, x + WIDTH - 4, y + 5 + row,
+                    blend(topColor, bottomColor, t));
+        }
+        // Side buttons and the Dynamic Island.
+        fillRounded(g, x - 2, y + 45, 2, 21, 1, dark ? 0xFF536076 : 0xFF9BA8B9);
+        fillRounded(g, x + WIDTH, y + 57, 2, 28, 1, dark ? 0xFF536076 : 0xFF9BA8B9);
+        fillRounded(g, x + WIDTH / 2 - 15, y + 5, 30, 7, 4, 0xFF030508);
+        fillCircle(g, x + WIDTH / 2 + 9, y + 8, 1, 0xFF18283A);
 
-        // Speaker, front camera and a live Minecraft-world status bar.
-        fillRounded(g, x + WIDTH / 2 - 13, y + 5, 26, 3, 2, 0xFF030508);
-        fillCircle(g, x + WIDTH / 2 + 20, y + 6, 2, 0xFF263346);
-        int statusText = dark ? 0xFFE9EFF8 : 0xFF263247;
+        int statusText = dark ? 0xFFF4F7FC : 0xFF1C2A3D;
         g.drawString(font, worldClock(), x + 10, y + 13, statusText, false);
-
-        // Cellular signal bars and battery indicator instead of a Wi-Fi label.
-        int signalX = x + WIDTH - 35;
+        // Cellular reception, carrier dot and battery.
+        int signalX = x + WIDTH - 39;
         for (int bar = 0; bar < 4; bar++) {
             int barHeight = 3 + bar * 2;
             fillRounded(g, signalX + bar * 4, y + 19 - barHeight, 2, barHeight, 1, statusText);
         }
-        fillRounded(g, x + WIDTH - 16, y + 11, 10, 7, 2, statusText);
-        fillRounded(g, x + WIDTH - 14, y + 13, 6, 3, 1, dark ? 0xFF111722 : 0xFFF7F9FC);
-        g.fill(x + WIDTH - 5, y + 13, x + WIDTH - 4, y + 16, statusText);
+        fillCircle(g, x + WIDTH - 18, y + 15, 2, statusText);
+        fillRounded(g, x + WIDTH - 13, y + 11, 9, 7, 2, statusText);
+        fillRounded(g, x + WIDTH - 11, y + 13, 5, 3, 1, dark ? 0xFF111B2A : 0xFFEAF0F8);
+        g.fill(x + WIDTH - 3, y + 13, x + WIDTH - 2, y + 16, statusText);
 
         int primary = dark ? 0xFFF5F7FB : 0xFF172337;
         int secondary = dark ? 0xFFA9B6C8 : 0xFF64748B;
@@ -75,6 +87,14 @@ public final class PhoneUi {
         int hour = (int) (timeOfDay / 1_000L);
         int minute = (int) ((timeOfDay % 1_000L) * 60L / 1_000L);
         return String.format(Locale.ROOT, "%02d:%02d", hour, minute);
+    }
+
+    private static int blend(int from, int to, float amount) {
+        int a = (int) (((from >>> 24) & 255) * (1 - amount) + ((to >>> 24) & 255) * amount);
+        int r = (int) (((from >>> 16) & 255) * (1 - amount) + ((to >>> 16) & 255) * amount);
+        int gr = (int) (((from >>> 8) & 255) * (1 - amount) + ((to >>> 8) & 255) * amount);
+        int b = (int) ((from & 255) * (1 - amount) + (to & 255) * amount);
+        return (a << 24) | (r << 16) | (gr << 8) | b;
     }
 
     public static void fillRounded(GuiGraphics g, int x, int y, int width, int height, int radius, int color) {
@@ -106,6 +126,7 @@ public final class PhoneUi {
 
     public static void drawAppIcon(GuiGraphics g, Font font, int index, int x, int y, boolean badge) {
         int color = ICON_COLORS[index % ICON_COLORS.length];
+        fillRounded(g, x + 1, y + 2, ICON_SIZE, ICON_SIZE, 6, 0x35000000);
         fillRounded(g, x, y, ICON_SIZE, ICON_SIZE, 6, color);
         int white = 0xFFFFFFFF;
         int dark = 0xFF263345;
