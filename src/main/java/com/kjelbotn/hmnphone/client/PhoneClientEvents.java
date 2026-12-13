@@ -61,6 +61,10 @@ public final class PhoneClientEvents {
             }
         } else if (minecraft.screen == null) {
             while (PhoneKeyMappings.OPEN_PHONE.consumeClick()) {
+                if (previousMenuBlur == null) {
+                    previousMenuBlur = minecraft.options.menuBackgroundBlurriness().get();
+                }
+                minecraft.options.menuBackgroundBlurriness().set(0);
                 minecraft.setScreen(new PhoneHomeScreen());
             }
         }
