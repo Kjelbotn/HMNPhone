@@ -25,6 +25,11 @@ public final class PhoneServerEvents {
         PhoneServerData.PlayerPhone account = PhoneServerData.get(player.server)
                 .getOrCreatePlayer(player.getUUID(), player.getGameProfile().getName());
         player.sendSystemMessage(Component.literal("§aHMN Phone §8» §7Ditt nummer er §f" + account.number().formatted()));
+        PhoneServerData data = PhoneServerData.get(player.server);
+        long unread = data.getUnreadMessageCount(player.getUUID());
+        long missed = data.getMissedCallCount(player.getUUID());
+        if (unread > 0) player.sendSystemMessage(Component.literal("§bHMN Phone §8» §fDu har " + unread + " uleste melding(er). Bruk §e/phone inbox§f."));
+        if (missed > 0) player.sendSystemMessage(Component.literal("§eHMN Phone §8» §fDu har " + missed + " ubesvarte anrop. Bruk §e/phone history§f."));
     }
 
     @SubscribeEvent
@@ -114,6 +119,23 @@ public final class PhoneServerEvents {
                                     : "§aRinger " + recipient.name() + "… Anropet er loggført."), false);
                             return 1;
                         })))
+                .then(Commands.literal("inbox").executes(context -> {
+                    ServerPlayer player = context.getSource().getPlayerOrException();
+                    PhoneServerData data = PhoneServerData.get(player.server);
+                    var messages = data.getMessages(player.getUUID());
+                    context.getSource().sendSuccess(() -> Component.literal("§6SMS-innboks (" + messages.size() + "):"), false);
+                    for (var message : messages) {
+                        boolean incoming = message.recipient().equals(player.getUUID());
+                        UUID otherId = incoming ? message.sender() : message.recipient();
+                        var other = data.getPlayer(otherId);
+                        String name = other == null ? "Ukjent" : other.name();
+                        String direction = incoming ? "§bFra " : "§7Til ";
+                        String unreadMark = incoming && !message.read() ? " §e[ULest]" : "";
+                        context.getSource().sendSuccess(() -> Component.literal(direction + name + unreadMark + "§8: §f" + message.body()), false);
+                    }
+                    data.markMessagesRead(player.getUUID());
+                    return messages.size();
+                }))
                 .then(Commands.literal("history").executes(context -> {
                     ServerPlayer player = context.getSource().getPlayerOrException();
                     PhoneServerData data = PhoneServerData.get(player.server);
