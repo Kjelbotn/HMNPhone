@@ -10,7 +10,7 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
-/** In-phone app pages. Actions currently call the server-side phone commands. */
+/** In-phone app pages backed by server-authoritative phone actions. */
 public final class PhoneAppScreen extends Screen {
     private final Screen home;
     private final String appName;
@@ -115,7 +115,10 @@ public final class PhoneAppScreen extends Screen {
             showLocalError("Skriv inn et gyldig nummer med 8 siffer.");
             return;
         }
-        runCommand(prefix + number());
+        String action = prefix.startsWith("phone call ") ? "call"
+                : prefix.startsWith("phone contact add ") ? "contact_add" : "contact_remove";
+        PhoneNetwork.sendAction(action, number(), "");
+        PhoneNetwork.requestSnapshot(appId);
     }
 
     private void runMessageCommand() {
@@ -123,8 +126,9 @@ public final class PhoneAppScreen extends Screen {
             showLocalError("Fyll inn et gyldig nummer og en melding.");
             return;
         }
-        runCommand("phone message " + number() + " " + message());
+        PhoneNetwork.sendAction("message", number(), message());
         messageField.setValue("");
+        PhoneNetwork.requestSnapshot(appId);
     }
 
     private void showLocalError(String text) {
@@ -134,11 +138,14 @@ public final class PhoneAppScreen extends Screen {
     }
 
     private void runCommand(String command) {
-        Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.player != null && minecraft.player.connection != null) {
-            minecraft.player.connection.sendCommand(command);
-            if (appId >= 0 && appId <= 4) PhoneNetwork.requestSnapshot(appId);
-        }
+        String action = switch (command) {
+            case "phone call answer" -> "answer";
+            case "phone call decline" -> "decline";
+            case "phone call end" -> "end";
+            default -> "";
+        };
+        if (!action.isEmpty()) PhoneNetwork.sendAction(action, "", "");
+        if (appId >= 0 && appId <= 4) PhoneNetwork.requestSnapshot(appId);
     }
 
     @Override
