@@ -1,0 +1,103 @@
+package com.kjelbotn.hmnphone.client.screen;
+
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+
+/**
+ * First-pass phone shell. App navigation and live app content will be added
+ * as independent screens/components in subsequent development steps.
+ */
+public final class PhoneHomeScreen extends Screen {
+    private static final int PHONE_WIDTH = 310;
+    private static final int PHONE_HEIGHT = 470;
+
+    public PhoneHomeScreen() {
+        super(Component.literal("HMN Phone"));
+    }
+
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(graphics, mouseX, mouseY, partialTick);
+
+        int left = (this.width - PHONE_WIDTH) / 2;
+        int top = (this.height - PHONE_HEIGHT) / 2;
+        int right = left + PHONE_WIDTH;
+        int bottom = top + PHONE_HEIGHT;
+
+        // Device frame and screen.
+        graphics.fill(left - 4, top - 4, right + 4, bottom + 4, 0xFF08090D);
+        graphics.fill(left, top, right, bottom, 0xFF151923);
+        graphics.fill(left + 1, top + 1, right - 1, top + 5, 0xFF252D3B);
+
+        // Status bar.
+        graphics.drawString(this.font, "09:41", left + 18, top + 15, 0xFFFFFFFF, false);
+        graphics.drawString(this.font, "HMN", right - 48, top + 15, 0xFFB8C5D8, false);
+
+        // Header and date.
+        graphics.drawCenteredString(this.font, "HMN Phone", this.width / 2, top + 49, 0xFFFFFFFF);
+        graphics.drawCenteredString(this.font, "Din verden. I lomma.", this.width / 2, top + 66, 0xFF9CA9BD);
+
+        // App grid.
+        String[][] apps = {
+                {"Telefon", "Meldinger", "Kart", "YouTube"},
+                {"Twitch", "Kamera", "Minegram", "SnapCraft"},
+                {"Nettleser", "App Store", "Musikk", "Innstillinger"}
+        };
+        int[] colors = {
+                0xFF35B96F, 0xFF3987E8, 0xFF43A6D9, 0xFFE34D4D,
+                0xFF7653C7, 0xFF6D829B, 0xFFB85D91, 0xFFF1C928,
+                0xFF65758B, 0xFF4B9BCE, 0xFF43A88C, 0xFF7B8494
+        };
+
+        int cellWidth = 66;
+        int cellHeight = 82;
+        int gapX = 8;
+        int startX = this.width / 2 - (cellWidth * 4 + gapX * 3) / 2;
+        int startY = top + 111;
+
+        for (int index = 0; index < 12; index++) {
+            int column = index % 4;
+            int row = index / 4;
+            int x = startX + column * (cellWidth + gapX);
+            int y = startY + row * cellHeight;
+
+            graphics.fill(x + 8, y, x + 58, y + 50, 0xFF252D3B);
+            graphics.fill(x + 9, y + 1, x + 57, y + 49, colors[index]);
+            graphics.drawCenteredString(this.font, appSymbol(index), x + 33, y + 17, 0xFFFFFFFF);
+            graphics.drawCenteredString(this.font, apps[row][column], x + 33, y + 57, 0xFFE6EAF2);
+        }
+
+        // Dock.
+        int dockTop = bottom - 72;
+        graphics.fill(left + 15, dockTop, right - 15, bottom - 15, 0xAA30394A);
+        graphics.drawCenteredString(this.font, "Telefon     Meldinger     Kart     Kamera",
+                this.width / 2, dockTop + 26, 0xFFFFFFFF);
+
+        graphics.drawCenteredString(this.font, "ESC  ·  Lukk telefon", this.width / 2, bottom + 15, 0xFF9CA9BD);
+        super.render(graphics, mouseX, mouseY, partialTick);
+    }
+
+    private static String appSymbol(int index) {
+        return switch (index) {
+            case 0 -> "☎";
+            case 1 -> "✉";
+            case 2 -> "⌖";
+            case 3 -> "▶";
+            case 4 -> "●";
+            case 5 -> "◉";
+            case 6 -> "◎";
+            case 7 -> "✦";
+            case 8 -> "⌕";
+            case 9 -> "A";
+            case 10 -> "♫";
+            case 11 -> "⚙";
+            default -> "•";
+        };
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+}
