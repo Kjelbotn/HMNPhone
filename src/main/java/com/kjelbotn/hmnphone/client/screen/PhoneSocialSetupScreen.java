@@ -75,8 +75,10 @@ public final class PhoneSocialSetupScreen extends Screen {
         graphics.fill(center - 145, top - 115, center + 145, top + 125, 0xFF151923);
         graphics.drawCenteredString(font, title, center, top - 90, 0xFFFFFFFF);
         if (registered()) {
-            graphics.drawCenteredString(font, "Du er registrert og logges inn automatisk.", center, top - 15, 0xFF8DE0AA);
-            graphics.drawCenteredString(font, "Kontoen er knyttet til Minecraft-profilen din.", center, top + 12, 0xFFB8C5D8);
+            String username = platform.equals("minegram") ? PhoneClientData.minegramUsername() : PhoneClientData.snapcraftUsername();
+            graphics.drawCenteredString(font, "@" + username, center, top - 15, 0xFF8DE0AA);
+            graphics.drawCenteredString(font, "Du logges inn automatisk med Minecraft-kontoen din.", center, top + 12, 0xFFB8C5D8);
+            graphics.drawCenteredString(font, "Du trenger ikke logge inn igjen.", center, top + 31, 0xFFB8C5D8);
         } else {
             graphics.drawCenteredString(font, "Opprett kontoen din", center, top - 67, 0xFFB8C5D8);
             graphics.drawCenteredString(font, "Bruk gjerne et rent køddepassord.", center, top + 76, 0xFFFFD27A);
