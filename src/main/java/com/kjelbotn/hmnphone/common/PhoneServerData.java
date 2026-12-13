@@ -42,6 +42,15 @@ public final class PhoneServerData extends SavedData {
     public PlayerPhone getOrCreatePlayer(UUID playerId, String playerName) {
         PlayerPhone existing = players.get(playerId);
         if (existing != null) {
+            if (!setupComplete.contains(playerId) && !hasValidPrefix(existing.number().digits())) {
+                String digits;
+                do {
+                    digits = generatePhoneDigits();
+                } while (findByDigits(digits) != null);
+                existing = new PlayerPhone(playerId, existing.name(), new PhoneNumber(digits));
+                players.put(playerId, existing);
+                setDirty();
+            }
             if (!existing.name().equals(playerName)) {
                 players.put(playerId, new PlayerPhone(playerId, playerName, existing.number()));
                 setDirty();
