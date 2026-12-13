@@ -168,7 +168,7 @@ public final class PhoneAppScreen extends Screen {
         }
 
         if (appId == 0) {
-            graphics.drawCenteredString(font, "Tast inn nummer", center, top + 176, secondary);
+            graphics.drawCenteredString(font, "Siste aktivitet", center, top + 195, secondary);
         } else if (appId == 1) {
             var entries = PhoneClientData.messageEntries().stream()
                     .filter(item -> selectedConversationNumber.isBlank()
