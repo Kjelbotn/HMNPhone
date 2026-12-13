@@ -24,7 +24,6 @@ public final class PhoneServerEvents {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         PhoneServerData.PlayerPhone account = PhoneServerData.get(player.server)
                 .getOrCreatePlayer(player.getUUID(), player.getGameProfile().getName());
-        player.sendSystemMessage(Component.literal("§aHMN Phone §8» §7Ditt nummer er §f" + account.number().formatted()));
         PhoneServerData data = PhoneServerData.get(player.server);
         long unread = data.getUnreadMessageCount(player.getUUID());
         long missed = data.getMissedCallCount(player.getUUID());
