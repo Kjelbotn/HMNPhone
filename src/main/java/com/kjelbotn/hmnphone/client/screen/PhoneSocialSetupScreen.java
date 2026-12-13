@@ -70,6 +70,11 @@ public final class PhoneSocialSetupScreen extends Screen {
             lastRequest = System.currentTimeMillis();
         }
         renderBackground(graphics, mouseX, mouseY, partialTick);
+        if (registered() && usernameField != null) {
+            clearWidgets();
+            usernameField = null;
+            passwordField = null;
+        }
         int center = width / 2;
         int top = height / 2;
         graphics.fill(center - 145, top - 115, center + 145, top + 125, 0xFF151923);
@@ -89,6 +94,7 @@ public final class PhoneSocialSetupScreen extends Screen {
 
     @Override
     public void onClose() {
+        if (passwordField != null) passwordField.setValue("");
         if (minecraft != null) minecraft.setScreen(home);
     }
 
