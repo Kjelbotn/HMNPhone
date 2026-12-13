@@ -31,6 +31,7 @@ public final class PhoneHomeScreen extends Screen {
 
     @Override
     protected void init() {
+        stage = PhoneClientData.loaded() && PhoneClientData.setupComplete() ? Stage.HOME : Stage.OFF;
         PhoneNetwork.requestSnapshot(4);
         lastSnapshotRequest = System.currentTimeMillis();
     }
