@@ -142,6 +142,11 @@ public final class PhoneAppScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        long now = System.currentTimeMillis();
+        if (appId >= 0 && appId <= 4 && now - lastSnapshotRequest >= 2500L) {
+            PhoneNetwork.requestSnapshot(appId);
+            lastSnapshotRequest = now;
+        }
         renderBackground(graphics, mouseX, mouseY, partialTick);
         int right = left + 310;
         int bottom = top + 470;
