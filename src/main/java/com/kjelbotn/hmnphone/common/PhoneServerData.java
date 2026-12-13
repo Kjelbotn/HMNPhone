@@ -95,8 +95,7 @@ public final class PhoneServerData extends SavedData {
         players.values().forEach(account -> used.add(account.number().digits()));
         List<String> choices = new ArrayList<>();
         while (choices.size() < 5) {
-            String digits = String.format("%08d", java.util.concurrent.ThreadLocalRandom.current()
-                    .nextInt(10_000_000, 100_000_000));
+            String digits = generatePhoneDigits();
             if (!used.contains(digits) && !choices.contains(digits)) choices.add(digits);
         }
         numberChoices.put(player, choices);
