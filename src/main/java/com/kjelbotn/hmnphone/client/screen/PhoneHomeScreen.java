@@ -15,7 +15,7 @@ import net.minecraft.network.chat.Component;
  */
 public final class PhoneHomeScreen extends Screen {
     private static final int PHONE_WIDTH = 310;
-    private static final int PHONE_HEIGHT = 470;
+    private static final int PHONE_HEIGHT = 470;\n    private long lastSnapshotRequest;
 
     public PhoneHomeScreen() {
         super(Component.literal("HMN Phone"));
