@@ -11,12 +11,13 @@ permissions:
   contents: read
 
 concurrency:
-  group: hmnphone-build-${{ github.ref }}
-  cancel-in-progress: true
+  group: hmnphone-build-${{ github.run_id }}
+  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
