@@ -65,6 +65,13 @@ public final class PhoneNetwork {
             data.getOrCreatePlayer(player.getUUID(), player.getGameProfile().getName());
             ServerPlayer other = null;
             switch (action.action()) {
+                case "setup" -> {
+                    data.completeSetup(player.getUUID(), action.text(), action.number());
+                }
+                case "social_register_minegram", "social_register_snapcraft" -> {
+                    String platform = action.action().substring("social_register_".length());
+                    data.registerSocial(player.getUUID(), platform, action.number(), action.text());
+                }
                 case "message" -> {
                     if (action.text().isBlank() || action.text().length() > 500) return;
                     var sent = data.sendMessage(player.getUUID(), action.number(), action.text());
@@ -119,6 +126,13 @@ public final class PhoneNetwork {
         root.addProperty("number", account.number().formatted());
         root.addProperty("unread", data.getUnreadMessageCount(player.getUUID()));
         root.addProperty("missed", data.getMissedCallCount(player.getUUID()));
+        root.addProperty("setupComplete", data.isSetupComplete(player.getUUID()));
+        root.addProperty("phoneName", data.phoneName(player.getUUID()));
+        root.addProperty("minegramRegistered", data.hasSocialAccount(player.getUUID(), "minegram"));
+        root.addProperty("snapcraftRegistered", data.hasSocialAccount(player.getUUID(), "snapcraft"));
+        JsonArray choices = new JsonArray();
+        if (!data.isSetupComplete(player.getUUID())) data.getNumberChoices(player.getUUID()).forEach(choices::add);
+        root.add("numberChoices", choices);
 
         JsonArray contacts = new JsonArray();
         int contactCount = 0;
