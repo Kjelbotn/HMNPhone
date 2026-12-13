@@ -30,6 +30,10 @@ public final class PhoneServerData extends SavedData {
     private final Map<UUID, Set<UUID>> contacts = new HashMap<>();
     private final List<Message> messages = new ArrayList<>();
     private final List<CallRecord> calls = new ArrayList<>();
+    private final Map<UUID, String> phoneNames = new HashMap<>();
+    private final Map<UUID, List<String>> numberChoices = new HashMap<>();
+    private final Set<UUID> setupComplete = new HashSet<>();
+    private final Map<UUID, Map<String, SocialCredential>> socialAccounts = new HashMap<>();
 
     public static PhoneServerData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(FACTORY, FILE_ID);
@@ -55,6 +59,66 @@ public final class PhoneServerData extends SavedData {
         contacts.putIfAbsent(playerId, new HashSet<>());
         setDirty();
         return created;
+    }
+
+    public boolean isSetupComplete(UUID player) { return setupComplete.contains(player); }
+
+    public String phoneName(UUID player) {
+        return phoneNames.getOrDefault(player, players.containsKey(player) ? players.get(player).name() : "Ukjent");
+    }
+
+    public List<String> getNumberChoices(UUID player) {
+        List<String> existing = numberChoices.get(player);
+        if (existing != null && existing.size() == 5) return List.copyOf(existing);
+        Set<String> used = new HashSet<>();
+        players.values().forEach(account -> used.add(account.number().digits()));
+        List<String> choices = new ArrayList<>();
+        while (choices.size() < 5) {
+            String digits = String.format("%08d", java.util.concurrent.ThreadLocalRandom.current()
+                    .nextInt(10_000_000, 100_000_000));
+            if (!used.contains(digits) && !choices.contains(digits)) choices.add(digits);
+        }
+        numberChoices.put(player, choices);
+        setDirty();
+        return List.copyOf(choices);
+    }
+
+    public boolean completeSetup(UUID player, String displayName, String number) {
+        PlayerPhone account = players.get(player);
+        if (account == null || setupComplete.contains(player) || displayName == null
+                || displayName.isBlank() || displayName.length() > 24) return false;
+        List<String> choices = getNumberChoices(player);
+        if (!choices.contains(number)) return false;
+        PlayerPhone owner = findByDigits(number);
+        if (owner != null && !owner.id().equals(player)) return false;
+        players.put(player, new PlayerPhone(player, account.name(), new PhoneNumber(number)));
+        phoneNames.put(player, displayName.strip());
+        setupComplete.add(player);
+        numberChoices.remove(player);
+        setDirty();
+        return true;
+    }
+
+    public boolean registerSocial(UUID player, String platform, String username, String password) {
+        if (!setupComplete.contains(player) || !Set.of("minegram", "snapcraft").contains(platform)
+                || username == null || !username.matches("[A-Za-z0-9_]{3,20}")
+                || password == null || password.length() < 4 || password.length() > 64) return false;
+        Map<String, SocialCredential> accounts = socialAccounts.computeIfAbsent(player, ignored -> new HashMap<>());
+        if (accounts.containsKey(platform)) return false;
+        try {
+            byte[] salt = new byte[16];
+            java.security.SecureRandom.getInstanceStrong().nextBytes(salt);
+            String hash = PhoneSecurity.hashPassword(password, salt);
+            accounts.put(platform, new SocialCredential(username, java.util.Base64.getEncoder().encodeToString(salt), hash));
+            setDirty();
+            return true;
+        } catch (java.security.GeneralSecurityException exception) {
+            return false;
+        }
+    }
+
+    public boolean hasSocialAccount(UUID player, String platform) {
+        return socialAccounts.getOrDefault(player, Map.of()).containsKey(platform);
     }
 
     public PlayerPhone findByNumber(String input) {
@@ -236,6 +300,39 @@ public final class PhoneServerData extends SavedData {
             callList.add(entry);
         });
         tag.put("calls", callList);
+
+        ListTag profileList = new ListTag();
+        phoneNames.forEach((id, name) -> {
+            CompoundTag entry = new CompoundTag();
+            entry.putUUID("id", id);
+            entry.putString("name", name);
+            entry.putBoolean("setup", setupComplete.contains(id));
+            profileList.add(entry);
+        });
+        tag.put("phoneProfiles", profileList);
+
+        ListTag choicesList = new ListTag();
+        numberChoices.forEach((id, choices) -> {
+            CompoundTag entry = new CompoundTag();
+            entry.putUUID("id", id);
+            ListTag numbers = new ListTag();
+            choices.forEach(numbers::add);
+            entry.put("numbers", numbers);
+            choicesList.add(entry);
+        });
+        tag.put("numberChoices", choicesList);
+
+        ListTag socialList = new ListTag();
+        socialAccounts.forEach((id, accounts) -> accounts.forEach((platform, credential) -> {
+            CompoundTag entry = new CompoundTag();
+            entry.putUUID("id", id);
+            entry.putString("platform", platform);
+            entry.putString("username", credential.username());
+            entry.putString("salt", credential.salt());
+            entry.putString("hash", credential.hash());
+            socialList.add(entry);
+        }));
+        tag.put("socialAccounts", socialList);
         return tag;
     }
 
@@ -289,6 +386,38 @@ public final class PhoneServerData extends SavedData {
                 // Skip invalid call records.
             }
         }
+        ListTag profileList = tag.getList("phoneProfiles", Tag.TAG_COMPOUND);
+        for (int i = 0; i < profileList.size(); i++) {
+            CompoundTag entry = profileList.getCompound(i);
+            try {
+                UUID id = entry.getUUID("id");
+                data.phoneNames.put(id, entry.getString("name"));
+                if (entry.getBoolean("setup")) data.setupComplete.add(id);
+            } catch (RuntimeException ignored) {}
+        }
+
+        ListTag choicesList = tag.getList("numberChoices", Tag.TAG_COMPOUND);
+        for (int i = 0; i < choicesList.size(); i++) {
+            CompoundTag entry = choicesList.getCompound(i);
+            try {
+                UUID id = entry.getUUID("id");
+                List<String> choices = new ArrayList<>();
+                ListTag numbers = entry.getList("numbers", Tag.TAG_STRING);
+                for (int j = 0; j < numbers.size(); j++) choices.add(numbers.getString(j));
+                if (choices.size() == 5) data.numberChoices.put(id, choices);
+            } catch (RuntimeException ignored) {}
+        }
+
+        ListTag socialList = tag.getList("socialAccounts", Tag.TAG_COMPOUND);
+        for (int i = 0; i < socialList.size(); i++) {
+            CompoundTag entry = socialList.getCompound(i);
+            try {
+                UUID id = entry.getUUID("id");
+                data.socialAccounts.computeIfAbsent(id, ignored -> new HashMap<>()).put(
+                        entry.getString("platform"), new SocialCredential(entry.getString("username"),
+                                entry.getString("salt"), entry.getString("hash")));
+            } catch (RuntimeException ignored) {}
+        }
         return data;
     }
 
@@ -297,6 +426,7 @@ public final class PhoneServerData extends SavedData {
     }
 
     public record PlayerPhone(UUID id, String name, PhoneNumber number) {}
+    public record SocialCredential(String username, String salt, String hash) {}
     public record Message(UUID id, UUID sender, UUID recipient, String body, long timestamp, boolean read) {}
     public record CallRecord(UUID id, UUID caller, UUID recipient, long timestamp, String status) {}
 }
