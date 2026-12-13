@@ -51,7 +51,7 @@ public final class PhoneServerData extends SavedData {
 
         String digits;
         do {
-            digits = String.format("%08d", java.util.concurrent.ThreadLocalRandom.current().nextInt(10_000_000, 100_000_000));
+            digits = generatePhoneDigits();
         } while (findByDigits(digits) != null);
 
         PlayerPhone created = new PlayerPhone(playerId, playerName, new PhoneNumber(digits));
@@ -59,6 +59,18 @@ public final class PhoneServerData extends SavedData {
         contacts.putIfAbsent(playerId, new HashSet<>());
         setDirty();
         return created;
+    }
+
+
+    private static String generatePhoneDigits() {
+        java.util.concurrent.ThreadLocalRandom random = java.util.concurrent.ThreadLocalRandom.current();
+        int firstDigit = random.nextBoolean() ? 4 : 9;
+        int suffix = random.nextInt(10_000_000);
+        return firstDigit + String.format("%07d", suffix);
+    }
+
+    private static boolean hasValidPrefix(String digits) {
+        return digits != null && digits.matches("[49]\\\\d{7}");
     }
 
     public boolean isSetupComplete(UUID player) { return setupComplete.contains(player); }
@@ -69,7 +81,7 @@ public final class PhoneServerData extends SavedData {
 
     public List<String> getNumberChoices(UUID player) {
         List<String> existing = numberChoices.get(player);
-        if (existing != null && existing.size() == 5) return List.copyOf(existing);
+        if (existing != null && existing.size() == 5 && existing.stream().allMatch(PhoneServerData::hasValidPrefix)) return List.copyOf(existing);
         Set<String> used = new HashSet<>();
         players.values().forEach(account -> used.add(account.number().digits()));
         List<String> choices = new ArrayList<>();
@@ -88,7 +100,7 @@ public final class PhoneServerData extends SavedData {
         if (account == null || setupComplete.contains(player) || displayName == null
                 || displayName.isBlank() || displayName.length() > 24) return false;
         List<String> choices = getNumberChoices(player);
-        if (!choices.contains(number)) return false;
+        if (!choices.contains(number) || !hasValidPrefix(number)) return false;
         PlayerPhone owner = findByDigits(number);
         if (owner != null && !owner.id().equals(player)) return false;
         players.put(player, new PlayerPhone(player, account.name(), new PhoneNumber(number)));
