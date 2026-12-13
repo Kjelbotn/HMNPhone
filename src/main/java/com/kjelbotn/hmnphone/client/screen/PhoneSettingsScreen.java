@@ -1,20 +1,17 @@
 package com.kjelbotn.hmnphone.client.screen;
 
 import com.kjelbotn.hmnphone.config.PhoneClientConfig;
-
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
-/**
- * First functional settings page. Values are backed by NeoForge's client
- * config and therefore persist between game sessions.
- */
+/** Compact settings page rendered inside the HMN Phone frame. */
 public final class PhoneSettingsScreen extends Screen {
     private final Screen parent;
-    private int panelLeft;
-    private int panelTop;
+    private int left;
+    private int top;
 
     public PhoneSettingsScreen(Screen parent) {
         super(Component.literal("Innstillinger"));
@@ -23,88 +20,62 @@ public final class PhoneSettingsScreen extends Screen {
 
     @Override
     protected void init() {
-        panelLeft = this.width - 330;
-        panelTop = this.height - 450;
+        left = PhoneUi.left(width);
+        top = PhoneUi.top(height);
+        int x = left + 12;
+        int buttonWidth = PhoneUi.WIDTH - 24;
+        int y = top + 78;
 
-        int buttonX = panelLeft + 25;
-        int buttonWidth = 260;
-        int buttonHeight = 28;
-        int gap = 39;
-        int y = panelTop + 105;
-
-        addRenderableWidget(Button.builder(darkModeLabel(), button -> {
+        addToggle(x, y, buttonWidth, darkModeLabel(), () -> {
             PhoneClientConfig.DARK_MODE.set(!PhoneClientConfig.DARK_MODE.get());
-            button.setMessage(darkModeLabel());
-        }).bounds(buttonX, y, buttonWidth, buttonHeight).build());
-
-        addRenderableWidget(Button.builder(notificationsLabel(), button -> {
+        });
+        addToggle(x, y + 29, buttonWidth, notificationsLabel(), () -> {
             PhoneClientConfig.NOTIFICATIONS_ENABLED.set(!PhoneClientConfig.NOTIFICATIONS_ENABLED.get());
-            button.setMessage(notificationsLabel());
-        }).bounds(buttonX, y + gap, buttonWidth, buttonHeight).build());
-
-        addRenderableWidget(Button.builder(soundLabel(), button -> {
+        });
+        addToggle(x, y + 58, buttonWidth, soundLabel(), () -> {
             PhoneClientConfig.UI_SOUNDS_ENABLED.set(!PhoneClientConfig.UI_SOUNDS_ENABLED.get());
-            button.setMessage(soundLabel());
-        }).bounds(buttonX, y + gap * 2, buttonWidth, buttonHeight).build());
-
-        addRenderableWidget(Button.builder(vibrationLabel(), button -> {
+        });
+        addToggle(x, y + 87, buttonWidth, vibrationLabel(), () -> {
             PhoneClientConfig.VIBRATION_ENABLED.set(!PhoneClientConfig.VIBRATION_ENABLED.get());
-            button.setMessage(vibrationLabel());
-        }).bounds(buttonX, y + gap * 3, buttonWidth, buttonHeight).build());
+        });
 
-        addRenderableWidget(Button.builder(Component.literal("Ferdig"), button -> onClose())
-                .bounds(buttonX, panelTop + 355, buttonWidth, 30).build());
+        addRenderableWidget(Button.builder(Component.literal("‹  Tilbake"), button -> onClose())
+                .bounds(x, top + 232, buttonWidth, 19).build());
     }
 
-    private static Component darkModeLabel() {
-        return Component.literal("Mørkt utseende: " + enabled(PhoneClientConfig.DARK_MODE.get()));
+    private void addToggle(int x, int y, int width, Component label, Runnable action) {
+        addRenderableWidget(Button.builder(label, button -> {
+            action.run();
+            button.setMessage(labelFor(button.getMessage().getString()));
+        }).bounds(x, y, width, 21).build());
     }
 
-    private static Component notificationsLabel() {
-        return Component.literal("Varsler: " + enabled(PhoneClientConfig.NOTIFICATIONS_ENABLED.get()));
+    private Component labelFor(String current) {
+        if (current.startsWith("Mørkt utseende")) return darkModeLabel();
+        if (current.startsWith("Varsler")) return notificationsLabel();
+        if (current.startsWith("Grensesnittlyder")) return soundLabel();
+        return vibrationLabel();
     }
 
-    private static Component soundLabel() {
-        return Component.literal("Grensesnittlyder: " + enabled(PhoneClientConfig.UI_SOUNDS_ENABLED.get()));
-    }
-
-    private static Component vibrationLabel() {
-        return Component.literal("Vibrering: " + enabled(PhoneClientConfig.VIBRATION_ENABLED.get()));
-    }
-
-    private static String enabled(boolean value) {
-        return value ? "PÅ" : "AV";
-    }
+    private static String enabled(boolean value) { return value ? "PÅ" : "AV"; }
+    private static Component darkModeLabel() { return Component.literal("Mørkt utseende: " + enabled(PhoneClientConfig.DARK_MODE.get())); }
+    private static Component notificationsLabel() { return Component.literal("Varsler: " + enabled(PhoneClientConfig.NOTIFICATIONS_ENABLED.get())); }
+    private static Component soundLabel() { return Component.literal("Grensesnittlyder: " + enabled(PhoneClientConfig.UI_SOUNDS_ENABLED.get())); }
+    private static Component vibrationLabel() { return Component.literal("Vibrering: " + enabled(PhoneClientConfig.VIBRATION_ENABLED.get())); }
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-
-        int left = panelLeft;
-        int top = panelTop;
-        int right = left + 310;
-        int bottom = top + 430;
-        int panelColor = PhoneClientConfig.DARK_MODE.get() ? 0xFF171D29 : 0xFFF0F3F8;
-        int primaryText = PhoneClientConfig.DARK_MODE.get() ? 0xFFFFFFFF : 0xFF172033;
-        int secondaryText = PhoneClientConfig.DARK_MODE.get() ? 0xFF9EACC1 : 0xFF647087;
-
-        graphics.fill(left - 4, top - 4, right + 4, bottom + 4, 0xFF08090D);
-        graphics.fill(left, top, right, bottom, panelColor);
-        graphics.drawCenteredString(this.font, "Innstillinger", panelLeft + 155, top + 30, primaryText);
-        graphics.drawCenteredString(this.font, "Tilpass HMN Phone", this.width / 2, top + 51, secondaryText);
-        graphics.drawString(this.font, "UTSEENDE OG BRUK", left + 25, top + 82, secondaryText);
-
+        PhoneUi.drawPhone(graphics, font, left, top, "Innstillinger", "Tilpass HMN Phone", PhoneClientConfig.DARK_MODE.get());
+        int secondary = PhoneClientConfig.DARK_MODE.get() ? 0xFF9EADC1 : 0xFF66768C;
+        graphics.drawString(font, "UTSEENDE OG BRUK", left + 13, top + 61, secondary, false);
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 
     @Override
     public void onClose() {
-        if (minecraft != null) {
-            minecraft.setScreen(parent);
-        }
+        if (minecraft != null) minecraft.setScreen(parent);
     }
 
     @Override
-    public boolean isPauseScreen() {
-        return false;
-    }
+    public boolean isPauseScreen() { return false; }
 }
