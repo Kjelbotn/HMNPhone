@@ -5,13 +5,13 @@ import net.minecraft.client.gui.Font;
 
 /** Shared compact phone frame, rounded surfaces and purpose-built app icons. */
 public final class PhoneUi {
-    public static final int WIDTH = 142;
-    public static final int HEIGHT = 262;
+    public static final int WIDTH = 124;
+    public static final int HEIGHT = 230;
     public static final int MARGIN = 12;
-    public static final int ICON_SIZE = 22;
-    public static final int GRID_START_Y = 50;
-    public static final int GRID_STEP_X = 40;
-    public static final int GRID_STEP_Y = 35;
+    public static final int ICON_SIZE = 20;
+    public static final int GRID_START_Y = 44;
+    public static final int GRID_STEP_X = 35;
+    public static final int GRID_STEP_Y = 29;
 
     private static final int[] ICON_COLORS = {
             0xFF24B76A, 0xFF2787E8, 0xFF4A9ED8, 0xFF69788E,
