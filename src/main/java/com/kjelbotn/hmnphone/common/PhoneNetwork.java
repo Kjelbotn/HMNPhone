@@ -160,6 +160,23 @@ public final class PhoneNetwork {
             calls.add(item);
         }
         root.add("calls", calls);
+
+        PhoneServerData.CallRecord currentCall = data.getIncomingRingingCall(player.getUUID());
+        boolean incomingCall = currentCall != null;
+        if (currentCall == null) currentCall = data.getActiveCall(player.getUUID());
+        if (currentCall != null) {
+            java.util.UUID otherId = currentCall.caller().equals(player.getUUID())
+                    ? currentCall.recipient() : currentCall.caller();
+            var other = data.getPlayer(otherId);
+            JsonObject call = new JsonObject();
+            call.addProperty("name", other == null ? "Ukjent" : other.name());
+            call.addProperty("number", other == null ? "" : other.number().formatted());
+            call.addProperty("status", currentCall.status());
+            call.addProperty("incoming", incomingCall);
+            root.add("currentCall", call);
+        } else {
+            root.add("currentCall", com.google.gson.JsonNull.INSTANCE);
+        }
         PacketDistributor.sendToPlayer(player, new PhoneSnapshot(GSON.toJson(root)));
     }
 }
