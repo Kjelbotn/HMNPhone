@@ -63,14 +63,14 @@ public final class PhoneCallScreen extends Screen {
         int secondary = PhoneClientConfig.DARK_MODE.get() ? 0xFF9EADC1 : 0xFF66768C;
 
         if (data == null) {
-            graphics.drawCenteredString(font, "Samtalen er avsluttet", center, top + 91, primary);
+            PhoneUi.drawCenteredString(graphics, font, "Samtalen er avsluttet", center, top + 91, primary);
         } else {
-            graphics.drawCenteredString(font, "●", center, top + 64, 0xFF28C477);
-            graphics.drawCenteredString(font, data.name(), center, top + 91, primary);
-            graphics.drawCenteredString(font, data.number(), center, top + 108, secondary);
+            PhoneUi.drawCenteredString(graphics, font, "●", center, top + 64, 0xFF28C477);
+            PhoneUi.drawCenteredString(graphics, font, data.name(), center, top + 91, primary);
+            PhoneUi.drawCenteredString(graphics, font, data.number(), center, top + 108, secondary);
             String state = data.incoming() && "RINGING".equals(data.status()) ? "Innkommende anrop"
                     : "ANSWERED".equals(data.status()) ? "Tilkoblet" : "Ringer…";
-            graphics.drawCenteredString(font, state, center, top + 129, secondary);
+            PhoneUi.drawCenteredString(graphics, font, state, center, top + 129, secondary);
         }
         super.render(graphics, mouseX, mouseY, partialTick);
     }
