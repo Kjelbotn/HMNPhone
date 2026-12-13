@@ -156,7 +156,7 @@ public final class PhoneNetwork {
             boolean incoming = message.recipient().equals(player.getUUID());
             var other = data.getPlayer(incoming ? message.sender() : message.recipient());
             JsonObject item = new JsonObject();
-            item.addProperty("name", other == null ? "Ukjent" : other.name());
+            item.addProperty("name", other == null ? "Ukjent" : data.phoneName(other.id()));
             item.addProperty("number", other == null ? "" : other.number().formatted());
             item.addProperty("body", message.body());
             item.addProperty("incoming", incoming);
@@ -173,7 +173,7 @@ public final class PhoneNetwork {
             boolean outgoing = call.caller().equals(player.getUUID());
             var other = data.getPlayer(outgoing ? call.recipient() : call.caller());
             JsonObject item = new JsonObject();
-            item.addProperty("name", other == null ? "Ukjent" : other.name());
+            item.addProperty("name", other == null ? "Ukjent" : data.phoneName(other.id()));
             item.addProperty("direction", outgoing ? "Utgående" : "Innkommende");
             item.addProperty("status", call.status());
             item.addProperty("timestamp", call.timestamp());
@@ -190,7 +190,7 @@ public final class PhoneNetwork {
                     ? currentCall.recipient() : currentCall.caller();
             var other = data.getPlayer(otherId);
             JsonObject call = new JsonObject();
-            call.addProperty("name", other == null ? "Ukjent" : other.name());
+            call.addProperty("name", other == null ? "Ukjent" : data.phoneName(other.id()));
             call.addProperty("number", other == null ? "" : other.number().formatted());
             call.addProperty("status", currentCall.status());
             call.addProperty("incoming", incomingCall);
