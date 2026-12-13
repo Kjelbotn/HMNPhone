@@ -9,6 +9,11 @@ import com.google.gson.JsonParser;
 /** Latest server snapshot rendered by phone apps. */
 public final class PhoneClientData {
     private static String number = "Henter…";
+    private static String phoneName = "";
+    private static List<String> numberChoices = List.of();
+    private static boolean setupComplete;
+    private static boolean minegramRegistered;
+    private static boolean snapcraftRegistered;
     private static int unread;
     private static int missed;
     private static List<String> contacts = List.of();
@@ -25,6 +30,13 @@ public final class PhoneClientData {
         try {
             JsonObject root = JsonParser.parseString(json).getAsJsonObject();
             number = root.get("number").getAsString();
+            phoneName = root.has("phoneName") ? root.get("phoneName").getAsString() : "";
+            setupComplete = root.has("setupComplete") && root.get("setupComplete").getAsBoolean();
+            minegramRegistered = root.has("minegramRegistered") && root.get("minegramRegistered").getAsBoolean();
+            snapcraftRegistered = root.has("snapcraftRegistered") && root.get("snapcraftRegistered").getAsBoolean();
+            numberChoices = new ArrayList<>();
+            if (root.has("numberChoices") && root.getAsJsonArray("numberChoices") != null)
+                for (var choice : root.getAsJsonArray("numberChoices")) numberChoices.add(choice.getAsString());
             unread = root.get("unread").getAsInt();
             missed = root.get("missed").getAsInt();
             contactEntries = readContacts(root.getAsJsonArray("contacts"));
@@ -73,6 +85,11 @@ public final class PhoneClientData {
     }
 
     public static String number() { return number; }
+    public static String phoneName() { return phoneName; }
+    public static List<String> numberChoices() { return List.copyOf(numberChoices); }
+    public static boolean setupComplete() { return setupComplete; }
+    public static boolean minegramRegistered() { return minegramRegistered; }
+    public static boolean snapcraftRegistered() { return snapcraftRegistered; }
     public static int unread() { return unread; }
     public static int missed() { return missed; }
     public static List<String> contacts() { return contacts; }
