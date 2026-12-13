@@ -10,6 +10,7 @@ import net.minecraft.network.chat.Component;
 /** Full-screen incoming and active call interface. */
 public final class PhoneCallScreen extends Screen {
     private final Screen returnScreen;
+    private String controlsState = "";
 
     public PhoneCallScreen(Screen returnScreen) {
         super(Component.literal("HMN Phone · Samtale"));
@@ -21,6 +22,7 @@ public final class PhoneCallScreen extends Screen {
         int center = width / 2;
         int top = height / 2;
         PhoneClientData.CurrentCall call = PhoneClientData.currentCall();
+        controlsState = call == null ? "ended" : call.status() + ":" + call.incoming();
         if (call == null) {
             addRenderableWidget(Button.builder(Component.literal("Lukk"), button -> onClose())
                     .bounds(center - 90, top + 75, 180, 24).build());
@@ -49,6 +51,11 @@ public final class PhoneCallScreen extends Screen {
         int center = width / 2;
         int top = height / 2;
         PhoneClientData.CurrentCall call = PhoneClientData.currentCall();
+        String nextControlsState = call == null ? "ended" : call.status() + ":" + call.incoming();
+        if (!nextControlsState.equals(controlsState)) {
+            clearWidgets();
+            init();
+        }
         graphics.fill(center - 155, top - 125, center + 155, top + 120, 0xFF151923);
         graphics.drawCenteredString(font, "HMN PHONE", center, top - 100, 0xFF9CA9BD);
         if (call == null) {
