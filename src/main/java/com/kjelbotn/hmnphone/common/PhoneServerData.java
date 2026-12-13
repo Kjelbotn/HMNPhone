@@ -321,7 +321,7 @@ public final class PhoneServerData extends SavedData {
             CompoundTag entry = new CompoundTag();
             entry.putUUID("id", id);
             ListTag numbers = new ListTag();
-            choices.forEach(numbers::add);
+            choices.forEach(number -> numbers.add(net.minecraft.nbt.StringTag.valueOf(number)));
             entry.put("numbers", numbers);
             choicesList.add(entry);
         });
