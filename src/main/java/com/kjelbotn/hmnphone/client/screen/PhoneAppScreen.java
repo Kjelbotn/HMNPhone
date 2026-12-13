@@ -72,7 +72,7 @@ public final class PhoneAppScreen extends Screen {
                     PhoneUi.WIDTH - 26, 18, () -> {});
         }
 
-        addRenderableWidget(Button.builder(Component.literal("‹  Hjem"), button -> onClose())
+        addRenderableWidget(Button.builder(Component.literal("‹  Hjem").withStyle(style -> style.withFont(PhoneUi.PHONE_FONT)), button -> onClose())
                 .bounds(left + 13, top + 204, PhoneUi.WIDTH - 26, 17).build());
     }
 
@@ -161,10 +161,10 @@ public final class PhoneAppScreen extends Screen {
         int secondary = PhoneClientConfig.DARK_MODE.get() ? 0xFF9EADC1 : 0xFF66768C;
 
         if (appId == 0 || appId == 1 || appId == 2) {
-            graphics.drawString(font, "NUMMER", left + 13, top + 47, secondary, false);
+            PhoneUi.drawString(graphics, font, "NUMMER", left + 13, top + 47, secondary, false);
         }
         if (appId == 1) {
-            graphics.drawString(font, "MELDING", left + 13, top + 70, secondary, false);
+            PhoneUi.drawString(graphics, font, "MELDING", left + 13, top + 70, secondary, false);
         }
 
         if (appId == 0) {
@@ -172,7 +172,7 @@ public final class PhoneAppScreen extends Screen {
                     ? "Ingen anrop ennå"
                     : font.plainSubstrByWidth(PhoneClientData.calls().get(PhoneClientData.calls().size() - 1),
                             PhoneUi.WIDTH - 16);
-            graphics.drawCenteredString(font, recentCall, center, top + 195, secondary);
+            PhoneUi.drawCenteredString(graphics, font, recentCall, center, top + 195, secondary);
         } else if (appId == 1) {
             var entries = PhoneClientData.messageEntries().stream()
                     .filter(item -> selectedConversationNumber.isBlank()
@@ -182,38 +182,38 @@ public final class PhoneAppScreen extends Screen {
                     (item.incoming() ? "Fra " : "Til ") + item.name() + ": " + item.body()).toList(),
                     top + 125, 6, 12, primary, secondary);
         } else if (appId == 2) {
-            graphics.drawString(font, "KONTAKTER", left + 13, top + 105, secondary, false);
+            PhoneUi.drawString(graphics, font, "KONTAKTER", left + 13, top + 105, secondary, false);
             drawRows(graphics, PhoneClientData.contacts(), top + 119, 6, 12, primary, secondary);
         } else if (appId == 3) {
-            graphics.drawString(font, "SISTE ANROP", left + 13, top + 56, secondary, false);
+            PhoneUi.drawString(graphics, font, "SISTE ANROP", left + 13, top + 56, secondary, false);
             drawRows(graphics, PhoneClientData.calls(), top + 72, 8, 15, primary, secondary);
         } else if (appId == 4) {
-            graphics.drawCenteredString(font, "Uleste SMS", center, top + 73, secondary);
-            graphics.drawCenteredString(font, Integer.toString(PhoneClientData.unread()), center, top + 89, primary);
-            graphics.drawCenteredString(font, "Ubesvarte anrop", center, top + 133, secondary);
-            graphics.drawCenteredString(font, Integer.toString(PhoneClientData.missed()), center, top + 149, primary);
+            PhoneUi.drawCenteredString(graphics, font, "Uleste SMS", center, top + 73, secondary);
+            PhoneUi.drawCenteredString(graphics, font, Integer.toString(PhoneClientData.unread()), center, top + 89, primary);
+            PhoneUi.drawCenteredString(graphics, font, "Ubesvarte anrop", center, top + 133, secondary);
+            PhoneUi.drawCenteredString(graphics, font, Integer.toString(PhoneClientData.missed()), center, top + 149, primary);
             addNoticeHint(graphics, top, secondary);
         } else {
-            graphics.drawCenteredString(font, font.plainSubstrByWidth(description, PhoneUi.WIDTH - 18),
+            PhoneUi.drawCenteredString(graphics, font, font.plainSubstrByWidth(description, PhoneUi.WIDTH - 18),
                     center, top + 83, primary);
-            graphics.drawCenteredString(font, "Kommer senere", center, top + 101, secondary);
+            PhoneUi.drawCenteredString(graphics, font, "Kommer senere", center, top + 101, secondary);
         }
 
         if (!PhoneClientData.loaded() && appId <= 4) {
-            graphics.drawCenteredString(font, "Henter data…", center, top + 187, secondary);
+            PhoneUi.drawCenteredString(graphics, font, "Henter data…", center, top + 187, secondary);
         }
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 
     private void addNoticeHint(GuiGraphics graphics, int panelTop, int secondary) {
-        graphics.drawCenteredString(font, "Telefonen er oppdatert", left + PhoneUi.WIDTH / 2,
+        PhoneUi.drawCenteredString(graphics, font, "Telefonen er oppdatert", left + PhoneUi.WIDTH / 2,
                 panelTop + 178, secondary);
     }
 
     private void drawRows(GuiGraphics graphics, java.util.List<String> rows, int y, int maxRows, int step,
                           int primary, int secondary) {
         if (rows.isEmpty()) {
-            graphics.drawString(font, "Ingen oppføringer.", left + 13, y, secondary, false);
+            PhoneUi.drawString(graphics, font, "Ingen oppføringer.", left + 13, y, secondary, false);
             return;
         }
         int first = Math.max(0, rows.size() - maxRows);
@@ -222,7 +222,7 @@ public final class PhoneAppScreen extends Screen {
             int lineY = y + (i - first) * step;
             PhoneUi.fillRounded(graphics, left + 10, lineY - 2, PhoneUi.WIDTH - 20, step - 1, 4,
                     PhoneClientConfig.DARK_MODE.get() ? 0xFF202B3B : 0xFFE2EAF3);
-            graphics.drawString(font, line, left + 14, lineY, primary, false);
+            PhoneUi.drawString(graphics, font, line, left + 14, lineY, primary, false);
         }
     }
 
