@@ -58,7 +58,7 @@ public final class PhoneAppScreen extends Screen {
         if (appId == 0) {
             addDialPad();
             addAction("Ring", left + 28, top + 355, 122, 27, () -> runNumberCommand("phone call "));
-            addAction("Samtalelogg", left + 160, top + 355, 122, 27, () -> runCommand("phone history"));
+            addAction("Samtalelogg", left + 160, top + 355, 122, 27, () -> openRelatedApp(3));
             addAction("Svar", left + 28, top + 388, 78, 25, () -> runCommand("phone call answer"));
             addAction("Avvis", left + 110, top + 388, 78, 25, () -> runCommand("phone call decline"));
             addAction("Avslutt", left + 192, top + 388, 90, 25, () -> runCommand("phone call end"));
@@ -73,7 +73,7 @@ public final class PhoneAppScreen extends Screen {
             addAction("Oppdater", left + 28, top + 230, 254, 30, () -> PhoneNetwork.requestSnapshot(appId));
         } else if (appId == 4) {
             addAction("Oppdater varsler", left + 28, top + 230, 254, 30, () -> PhoneNetwork.requestSnapshot(appId));
-            addAction("Åpne innboks", left + 28, top + 267, 254, 30, () -> runCommand("phone inbox"));
+            addAction("Åpne innboks", left + 28, top + 267, 254, 30, () -> openRelatedApp(1));
         } else {
             for (int i = 0; i < actions.length && i < 4; i++) {
                 Button unavailable = Button.builder(Component.literal(actions[i] + " · Kommer senere"), button -> {})
@@ -84,6 +84,17 @@ public final class PhoneAppScreen extends Screen {
         }
         addRenderableWidget(Button.builder(Component.literal("‹  Hjem"), button -> onClose())
                 .bounds(left + 28, top + 430, 254, 25).build());
+    }
+
+    private void openRelatedApp(int target) {
+        String[] names = {"Telefon", "Meldinger", "Kontakter", "Samtalelogg", "Varsler"};
+        String[] subtitles = {"Ring spillere med HMN Phone", "SMS og samtaler", "Dine lagrede kontakter",
+                "Innkommende og utgående anrop", "Nye meldinger og anrop"};
+        String[] descriptions = {"Tast inn et nummer eller bruk snarveiene", "Send SMS til andre spillere",
+                "Administrer telefonkontaktene dine", "Se hvem du har ringt og hvem som har ringt deg",
+                "Hold oversikt over aktivitet på telefonen"};
+        Minecraft.getInstance().setScreen(new PhoneAppScreen(home, names[target], subtitles[target],
+                descriptions[target], target));
     }
 
     private void addDialPad() {
