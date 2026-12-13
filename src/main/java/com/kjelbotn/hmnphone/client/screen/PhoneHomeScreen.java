@@ -77,7 +77,7 @@ public final class PhoneHomeScreen extends Screen {
             graphics.fill(x + 11, y, x + 55, y + 44, 0xFF252D3B);
             graphics.fill(x + 12, y + 1, x + 54, y + 43, colors[index]);
             graphics.drawCenteredString(this.font, appSymbol(index), x + 33, y + 14, 0xFFFFFFFF);
-            graphics.drawCenteredString(this.font, apps[row][column], x + 33, y + 48, PhoneClientConfig.DARK_MODE.get() ? 0xFFE6EAF2 : 0xFF263247);\n\n            // Small live notification badges on the relevant app icons.\n            int badge = index == 1 ? PhoneClientData.unread() : (index == 0 || index == 3) ? PhoneClientData.missed() : 0;\n            if (badge > 0) {\n                int badgeRight = x + 59;\n                graphics.fill(badgeRight - 15, y - 4, badgeRight + 1, y + 12, 0xFFE5484D);\n                graphics.drawCenteredString(this.font, badge > 9 ? "9+" : Integer.toString(badge), badgeRight - 7, y - 1, 0xFFFFFFFF);\n            }
+            graphics.drawCenteredString(this.font, apps[row][column], x + 33, y + 48, PhoneClientConfig.DARK_MODE.get() ? 0xFFE6EAF2 : 0xFF263247);\n\n            // Small live notification badges on the relevant app icons.\n            int badge = index == 1 ? PhoneClientData.unread() : (index == 0 || index == 3) ? PhoneClientData.missed() : 0;\n            if (PhoneClientConfig.NOTIFICATIONS_ENABLED.get() && badge > 0) {\n                int badgeRight = x + 59;\n                graphics.fill(badgeRight - 15, y - 4, badgeRight + 1, y + 12, 0xFFE5484D);\n                graphics.drawCenteredString(this.font, badge > 9 ? "9+" : Integer.toString(badge), badgeRight - 7, y - 1, 0xFFFFFFFF);\n            }
         }
 
         // Dock.
