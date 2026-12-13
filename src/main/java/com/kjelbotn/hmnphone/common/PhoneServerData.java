@@ -107,7 +107,7 @@ public final class PhoneServerData extends SavedData {
         if (accounts.containsKey(platform)) return false;
         try {
             byte[] salt = new byte[16];
-            java.security.SecureRandom.getInstanceStrong().nextBytes(salt);
+            new java.security.SecureRandom().nextBytes(salt);
             String hash = PhoneSecurity.hashPassword(password, salt);
             accounts.put(platform, new SocialCredential(username, java.util.Base64.getEncoder().encodeToString(salt), hash));
             setDirty();
@@ -119,6 +119,11 @@ public final class PhoneServerData extends SavedData {
 
     public boolean hasSocialAccount(UUID player, String platform) {
         return socialAccounts.getOrDefault(player, Map.of()).containsKey(platform);
+    }
+
+    public String socialUsername(UUID player, String platform) {
+        SocialCredential credential = socialAccounts.getOrDefault(player, Map.of()).get(platform);
+        return credential == null ? "" : credential.username();
     }
 
     public PlayerPhone findByNumber(String input) {
