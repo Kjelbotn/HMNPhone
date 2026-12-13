@@ -104,6 +104,11 @@ public final class PhoneHomeScreen extends Screen {
         g.drawCenteredString(font, "Du kan endre apper senere", center, top + 194, 0xFF8F9DB0);
     }
 
+    private static String formatNumber(String value) {
+        if (value == null || value.length() != 8) return value == null ? "" : value;
+        return value.substring(0, 3) + " " + value.substring(3, 5) + " " + value.substring(5);
+    }
+
     private void renderSetup(GuiGraphics g, int left, int top) {
         int center = left + PhoneUi.WIDTH / 2;
         g.drawCenteredString(font, "Sett opp mobilen", center, top + 57, 0xFFF4F7FB);
@@ -115,7 +120,7 @@ public final class PhoneHomeScreen extends Screen {
             boolean selected = choices.get(i).equals(selectedNumber);
             PhoneUi.fillRounded(g, left + 13, y, PhoneUi.WIDTH - 26, 17, 5,
                     selected ? 0xFF176D4B : 0xFF263449);
-            g.drawString(font, PhoneUiFormat.number(choices.get(i)), left + 20, y + 4, 0xFFF3F6FA, false);
+            g.drawString(font, formatNumber(choices.get(i)), left + 20, y + 4, 0xFFF3F6FA, false);
             if (selected) g.drawString(font, "✓", left + PhoneUi.WIDTH - 24, y + 4, 0xFF8BE2B0, false);
         }
         if (choices.isEmpty()) {
