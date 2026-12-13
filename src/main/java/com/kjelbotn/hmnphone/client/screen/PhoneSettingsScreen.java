@@ -24,23 +24,23 @@ public final class PhoneSettingsScreen extends Screen {
         top = PhoneUi.top(height);
         int x = left + 12;
         int buttonWidth = PhoneUi.WIDTH - 24;
-        int y = top + 78;
+        int y = top + 68;
 
         addToggle(x, y, buttonWidth, darkModeLabel(), () -> {
             PhoneClientConfig.DARK_MODE.set(!PhoneClientConfig.DARK_MODE.get());
         });
-        addToggle(x, y + 29, buttonWidth, notificationsLabel(), () -> {
+        addToggle(x, y + 25, buttonWidth, notificationsLabel(), () -> {
             PhoneClientConfig.NOTIFICATIONS_ENABLED.set(!PhoneClientConfig.NOTIFICATIONS_ENABLED.get());
         });
-        addToggle(x, y + 58, buttonWidth, soundLabel(), () -> {
+        addToggle(x, y + 50, buttonWidth, soundLabel(), () -> {
             PhoneClientConfig.UI_SOUNDS_ENABLED.set(!PhoneClientConfig.UI_SOUNDS_ENABLED.get());
         });
-        addToggle(x, y + 87, buttonWidth, vibrationLabel(), () -> {
+        addToggle(x, y + 75, buttonWidth, vibrationLabel(), () -> {
             PhoneClientConfig.VIBRATION_ENABLED.set(!PhoneClientConfig.VIBRATION_ENABLED.get());
         });
 
         addRenderableWidget(Button.builder(Component.literal("‹  Tilbake"), button -> onClose())
-                .bounds(x, top + 232, buttonWidth, 19).build());
+                .bounds(x, top + 204, buttonWidth, 17).build());
     }
 
     private void addToggle(int x, int y, int width, Component label, Runnable action) {
@@ -51,23 +51,23 @@ public final class PhoneSettingsScreen extends Screen {
     }
 
     private Component labelFor(String current) {
-        if (current.startsWith("Mørkt utseende")) return darkModeLabel();
+        if (current.startsWith("Mørk modus")) return darkModeLabel();
         if (current.startsWith("Varsler")) return notificationsLabel();
-        if (current.startsWith("Grensesnittlyder")) return soundLabel();
+        if (current.startsWith("Lyder")) return soundLabel();
         return vibrationLabel();
     }
 
     private static String enabled(boolean value) { return value ? "PÅ" : "AV"; }
-    private static Component darkModeLabel() { return Component.literal("Mørkt utseende: " + enabled(PhoneClientConfig.DARK_MODE.get())); }
+    private static Component darkModeLabel() { return Component.literal("Mørk modus: " + enabled(PhoneClientConfig.DARK_MODE.get())); }
     private static Component notificationsLabel() { return Component.literal("Varsler: " + enabled(PhoneClientConfig.NOTIFICATIONS_ENABLED.get())); }
-    private static Component soundLabel() { return Component.literal("Grensesnittlyder: " + enabled(PhoneClientConfig.UI_SOUNDS_ENABLED.get())); }
+    private static Component soundLabel() { return Component.literal("Lyder: " + enabled(PhoneClientConfig.UI_SOUNDS_ENABLED.get())); }
     private static Component vibrationLabel() { return Component.literal("Vibrering: " + enabled(PhoneClientConfig.VIBRATION_ENABLED.get())); }
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         PhoneUi.drawPhone(graphics, font, left, top, "Innstillinger", "Tilpass HMN Phone", PhoneClientConfig.DARK_MODE.get());
         int secondary = PhoneClientConfig.DARK_MODE.get() ? 0xFF9EADC1 : 0xFF66768C;
-        graphics.drawString(font, "UTSEENDE OG BRUK", left + 13, top + 61, secondary, false);
+        graphics.drawString(font, "UTSEENDE OG BRUK", left + 13, top + 58, secondary, false);
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 
