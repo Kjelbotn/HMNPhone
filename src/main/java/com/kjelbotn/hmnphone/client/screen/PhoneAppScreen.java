@@ -1,6 +1,8 @@
 package com.kjelbotn.hmnphone.client.screen;
 
 import com.kjelbotn.hmnphone.config.PhoneClientConfig;
+import com.kjelbotn.hmnphone.client.PhoneClientData;
+import com.kjelbotn.hmnphone.common.PhoneNetwork;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -35,6 +37,7 @@ public final class PhoneAppScreen extends Screen {
     protected void init() {
         left = (width - 310) / 2;
         top = (height - 470) / 2;
+        if (appId >= 0 && appId <= 4) PhoneNetwork.requestSnapshot(appId);
         if (appId == 0 || appId == 1 || appId == 2) {
             numberField = new EditBox(font, left + 28, top + 205, 254, 25, Component.literal("Telefonnummer"));
             numberField.setMaxLength(16);
@@ -60,11 +63,11 @@ public final class PhoneAppScreen extends Screen {
         } else if (appId == 2) {
             addAction("Legg til kontakt", left + 28, top + 245, 254, 29, () -> runNumberCommand("phone contact add "));
             addAction("Fjern kontakt", left + 28, top + 280, 254, 29, () -> runNumberCommand("phone contact remove "));
-            addAction("Vis kontakter", left + 28, top + 315, 254, 29, () -> runCommand("phone contact list"));
+            addAction("Vis kontakter", left + 28, top + 315, 254, 29, () -> PhoneNetwork.requestSnapshot(appId));
         } else if (appId == 3) {
-            addAction("Vis samtaleloggen", left + 28, top + 230, 254, 30, () -> runCommand("phone history"));
+            addAction("Oppdater", left + 28, top + 230, 254, 30, () -> PhoneNetwork.requestSnapshot(appId));
         } else if (appId == 4) {
-            addAction("Oppdater varsler", left + 28, top + 230, 254, 30, () -> runCommand("phone history"));
+            addAction("Oppdater varsler", left + 28, top + 230, 254, 30, () -> PhoneNetwork.requestSnapshot(appId));
             addAction("Åpne innboks", left + 28, top + 267, 254, 30, () -> runCommand("phone inbox"));
         } else {
             for (int i = 0; i < actions.length && i < 4; i++) {
