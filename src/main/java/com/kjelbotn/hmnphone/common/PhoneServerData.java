@@ -139,6 +139,34 @@ public final class PhoneServerData extends SavedData {
         return call;
     }
 
+    public CallRecord getIncomingRingingCall(UUID player) {
+        for (int i = calls.size() - 1; i >= 0; i--) {
+            CallRecord call = calls.get(i);
+            if (call.recipient().equals(player) && call.status().equals("RINGING")) return call;
+        }
+        return null;
+    }
+
+    public CallRecord getActiveCall(UUID player) {
+        for (int i = calls.size() - 1; i >= 0; i--) {
+            CallRecord call = calls.get(i);
+            if ((call.caller().equals(player) || call.recipient().equals(player))
+                    && call.status().equals("ANSWERED")) return call;
+        }
+        return null;
+    }
+
+    public void updateCallStatus(UUID callId, String status) {
+        for (int i = 0; i < calls.size(); i++) {
+            CallRecord call = calls.get(i);
+            if (call.id().equals(callId)) {
+                calls.set(i, new CallRecord(call.id(), call.caller(), call.recipient(), call.timestamp(), status));
+                setDirty();
+                return;
+            }
+        }
+    }
+
     public List<CallRecord> getCalls(UUID player) {
         return calls.stream()
                 .filter(call -> call.caller().equals(player) || call.recipient().equals(player))
