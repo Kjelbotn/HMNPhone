@@ -34,8 +34,7 @@ public final class PhoneClientEvents {
         }
 
         var call = PhoneClientData.currentCall();
-        if (call != null && (("RINGING".equals(call.status()) && call.incoming())
-                || "ANSWERED".equals(call.status()))) {
+        if (call != null && ("RINGING".equals(call.status()) || "ANSWERED".equals(call.status()))) {
             if (!(minecraft.screen instanceof PhoneCallScreen)) {
                 minecraft.setScreen(new PhoneCallScreen(minecraft.screen));
             }
