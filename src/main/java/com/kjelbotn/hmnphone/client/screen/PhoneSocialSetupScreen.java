@@ -31,19 +31,21 @@ public final class PhoneSocialSetupScreen extends Screen {
         PhoneNetwork.requestSnapshot(4);
         lastRequest = System.currentTimeMillis();
         if (registered()) return;
-        int center = width / 2;
-        usernameField = new EditBox(font, center - 110, height / 2 - 34, 220, 24, Component.literal("Brukernavn"));
+        int panelLeft = width - 310;
+        int panelTop = height - 260;
+        int center = panelLeft + 145;
+        usernameField = new EditBox(font, center - 110, panelTop + 82, 220, 24, Component.literal("Brukernavn"));
         usernameField.setMaxLength(20);
         usernameField.setHint(Component.literal("3–20 tegn, bokstaver/tall/_"));
         addRenderableWidget(usernameField);
-        passwordField = new EditBox(font, center - 110, height / 2 + 2, 220, 24, Component.literal("Passord"));
+        passwordField = new EditBox(font, center - 110, panelTop + 118, 220, 24, Component.literal("Passord"));
         passwordField.setMaxLength(64);
         passwordField.setHint(Component.literal("Velg et tullepassord"));
         passwordField.setFormatter((value, cursor) ->
                 FormattedCharSequence.forward("*".repeat(value.length()), Style.EMPTY));
         addRenderableWidget(passwordField);
         addRenderableWidget(Button.builder(Component.literal("Opprett konto"), button -> register())
-                .bounds(center - 110, height / 2 + 42, 220, 27).build());
+                .bounds(center - 110, panelTop + 154, 220, 27).build());
     }
 
     private boolean registered() {
@@ -69,14 +71,13 @@ public final class PhoneSocialSetupScreen extends Screen {
             PhoneNetwork.requestSnapshot(4);
             lastRequest = System.currentTimeMillis();
         }
-        renderBackground(graphics, mouseX, mouseY, partialTick);
         if (registered() && usernameField != null) {
             clearWidgets();
             usernameField = null;
             passwordField = null;
         }
-        int center = width / 2;
-        int top = height / 2;
+        int center = width - 165;
+        int top = height - 145;
         graphics.fill(center - 145, top - 115, center + 145, top + 125, 0xFF151923);
         graphics.drawCenteredString(font, title, center, top - 90, 0xFFFFFFFF);
         if (registered()) {
