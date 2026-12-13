@@ -4,6 +4,7 @@ import com.kjelbotn.hmnphone.HMNPhone;
 import com.kjelbotn.hmnphone.client.screen.PhoneAppScreen;
 import com.kjelbotn.hmnphone.client.screen.PhoneCallScreen;
 import com.kjelbotn.hmnphone.client.screen.PhoneHomeScreen;
+import com.kjelbotn.hmnphone.client.screen.PhoneMessagesScreen;
 import com.kjelbotn.hmnphone.client.screen.PhoneSettingsScreen;
 import com.kjelbotn.hmnphone.client.screen.PhoneSocialSetupScreen;
 import com.kjelbotn.hmnphone.common.PhoneNetwork;
