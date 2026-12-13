@@ -151,7 +151,7 @@ public final class PhoneHomeScreen extends Screen {
                 {"Spilles nå", "Spillelister"}
         };
         Minecraft.getInstance().setScreen(new PhoneAppScreen(this, names[index], subtitles[index],
-                descriptions[index], actions[index]));
+                descriptions[index], index, actions[index]));
     }
 
     @Override
