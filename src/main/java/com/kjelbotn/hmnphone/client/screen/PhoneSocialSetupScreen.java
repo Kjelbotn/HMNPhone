@@ -36,7 +36,7 @@ public final class PhoneSocialSetupScreen extends Screen {
         top = PhoneUi.top(height);
         PhoneNetwork.requestSnapshot(4);
         lastRequest = System.currentTimeMillis();
-        addRenderableWidget(Button.builder(Component.literal("‹  Hjem"), button -> onClose())
+        addRenderableWidget(Button.builder(Component.literal("‹  Hjem").withStyle(style -> style.withFont(PhoneUi.PHONE_FONT)), button -> onClose())
                 .bounds(left + 13, top + 204, PhoneUi.WIDTH - 26, 17).build());
         if (registered()) return;
 
@@ -52,7 +52,7 @@ public final class PhoneSocialSetupScreen extends Screen {
                 FormattedCharSequence.forward("*".repeat(value.length()), Style.EMPTY));
         addRenderableWidget(passwordField);
 
-        addRenderableWidget(Button.builder(Component.literal("Opprett konto"), button -> register())
+        addRenderableWidget(Button.builder(Component.literal("Opprett konto").withStyle(style -> style.withFont(PhoneUi.PHONE_FONT)), button -> register())
                 .bounds(left + 13, top + 145, PhoneUi.WIDTH - 26, 18).build());
     }
 
@@ -83,7 +83,7 @@ public final class PhoneSocialSetupScreen extends Screen {
             clearWidgets();
             usernameField = null;
             passwordField = null;
-            addRenderableWidget(Button.builder(Component.literal("‹  Hjem"), button -> onClose())
+            addRenderableWidget(Button.builder(Component.literal("‹  Hjem").withStyle(style -> style.withFont(PhoneUi.PHONE_FONT)), button -> onClose())
                     .bounds(left + 13, top + 204, PhoneUi.WIDTH - 26, 17).build());
         }
 
@@ -95,16 +95,16 @@ public final class PhoneSocialSetupScreen extends Screen {
 
         if (registered()) {
             String username = platform.equals("minegram") ? PhoneClientData.minegramUsername() : PhoneClientData.snapcraftUsername();
-            graphics.drawCenteredString(font, "@" + username, center, top + 91, 0xFF8BE2B0);
-            graphics.drawCenteredString(font, "Automatisk innlogging", center, top + 115, primary);
-            graphics.drawCenteredString(font, "via Minecraft-kontoen.", center, top + 130, secondary);
-            graphics.drawCenteredString(font, "Du trenger ikke logge inn igjen.", center, top + 153, secondary);
+            PhoneUi.drawCenteredString(graphics, font, "@" + username, center, top + 91, 0xFF8BE2B0);
+            PhoneUi.drawCenteredString(graphics, font, "Automatisk innlogging", center, top + 115, primary);
+            PhoneUi.drawCenteredString(graphics, font, "via Minecraft-kontoen.", center, top + 130, secondary);
+            PhoneUi.drawCenteredString(graphics, font, "Du trenger ikke logge inn igjen.", center, top + 153, secondary);
         } else {
-            graphics.drawString(font, "BRUKERNAVN", left + 13, top + 71, secondary, false);
-            graphics.drawString(font, "PASSORD", left + 13, top + 108, secondary, false);
-            graphics.drawCenteredString(font, "Bruk gjerne et køddepassord.", center, top + 171, 0xFFFFD27A);
-            graphics.drawCenteredString(font, "Ikke gjenbruk passord.", center, top + 184, secondary);
-            if (!inlineError.isBlank()) graphics.drawCenteredString(font, inlineError, center, top + 194, 0xFFFF8585);
+            PhoneUi.drawString(graphics, font, "BRUKERNAVN", left + 13, top + 71, secondary, false);
+            PhoneUi.drawString(graphics, font, "PASSORD", left + 13, top + 108, secondary, false);
+            PhoneUi.drawCenteredString(graphics, font, "Bruk gjerne et køddepassord.", center, top + 171, 0xFFFFD27A);
+            PhoneUi.drawCenteredString(graphics, font, "Ikke gjenbruk passord.", center, top + 184, secondary);
+            if (!inlineError.isBlank()) PhoneUi.drawCenteredString(graphics, font, inlineError, center, top + 194, 0xFFFF8585);
         }
         super.render(graphics, mouseX, mouseY, partialTick);
     }
