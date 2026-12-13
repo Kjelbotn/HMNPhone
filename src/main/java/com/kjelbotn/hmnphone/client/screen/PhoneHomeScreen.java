@@ -11,6 +11,7 @@ import net.minecraft.network.chat.Component;
 
 /** Compact, bottom-right HMN Phone launcher. The game world remains visible behind it. */
 public final class PhoneHomeScreen extends Screen {
+    private static final int[] LAUNCHER_APPS = {0, 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, -1, 14};
     private enum Stage { OFF, WELCOME, SETUP, HOME }
     private Stage stage = Stage.OFF;
     private EditBox displayNameField;
@@ -72,10 +73,7 @@ public final class PhoneHomeScreen extends Screen {
 
         int left = panelLeft();
         int top = panelTop();
-        PhoneUi.drawPhone(graphics, font, left, top, "HMN Phone",
-                PhoneClientData.loaded() && PhoneClientData.setupComplete()
-                        ? PhoneClientData.phoneName() + "  ·  " + PhoneClientData.number()
-                        : "Din verden i lomma", PhoneClientConfig.DARK_MODE.get());
+        PhoneUi.drawPhone(graphics, font, left, top, "", "", PhoneClientConfig.DARK_MODE.get());
 
         switch (stage) {
             case OFF -> renderOff(graphics, left, top);
@@ -134,16 +132,18 @@ public final class PhoneHomeScreen extends Screen {
     private void renderHome(GuiGraphics g, int left, int top) {
         int startX = left + 5;
         int startY = top + PhoneUi.GRID_START_Y;
-        for (int index = 0; index < 15; index++) {
-            int column = index % 3;
-            int row = index / 3;
+        for (int slot = 0; slot < LAUNCHER_APPS.length; slot++) {
+            int appId = LAUNCHER_APPS[slot];
+            if (appId < 0) continue;
+            int column = slot % 3;
+            int row = slot / 3;
             int x = startX + column * PhoneUi.GRID_STEP_X;
             int y = startY + row * PhoneUi.GRID_STEP_Y;
             boolean badge = PhoneClientConfig.NOTIFICATIONS_ENABLED.get()
-                    && ((index == 1 && PhoneClientData.unread() > 0)
-                    || ((index == 0 || index == 3) && PhoneClientData.missed() > 0));
-            PhoneUi.drawAppIcon(g, font, index, x + 9, y, badge);
-            String label = PhoneUi.appName(index);
+                    && ((appId == 1 && PhoneClientData.unread() > 0)
+                    || (appId == 0 && PhoneClientData.missed() > 0));
+            PhoneUi.drawAppIcon(g, font, appId, x + 9, y, badge);
+            String label = PhoneUi.appName(appId);
             g.drawCenteredString(font, font.plainSubstrByWidth(label, 36), x + 19, y + 21,
                     PhoneClientConfig.DARK_MODE.get() ? 0xFFE7EDF7 : 0xFF263448);
         }
@@ -209,12 +209,14 @@ public final class PhoneHomeScreen extends Screen {
 
         int gridLeft = left + 5;
         int gridTop = top + PhoneUi.GRID_START_Y;
-        for (int index = 0; index < 15; index++) {
-            int x = gridLeft + (index % 3) * PhoneUi.GRID_STEP_X;
-            int y = gridTop + (index / 3) * PhoneUi.GRID_STEP_Y;
+        for (int slot = 0; slot < LAUNCHER_APPS.length; slot++) {
+            int appId = LAUNCHER_APPS[slot];
+            if (appId < 0) continue;
+            int x = gridLeft + (slot % 3) * PhoneUi.GRID_STEP_X;
+            int y = gridTop + (slot / 3) * PhoneUi.GRID_STEP_Y;
             if (mouseX >= x && mouseX <= x + 37 && mouseY >= y - 1 && mouseY <= y + 27) {
-                if (index == 14) Minecraft.getInstance().setScreen(new PhoneSettingsScreen(this));
-                else openApp(index);
+                if (appId == 14) Minecraft.getInstance().setScreen(new PhoneSettingsScreen(this));
+                else openApp(appId);
                 return true;
             }
         }
@@ -247,6 +249,10 @@ public final class PhoneHomeScreen extends Screen {
                 {"Oppdater"}, {"Oppdater"}, {"Åpne kart"}, {"Utforsk videoer"}, {"Se direktesendinger"},
                 {"Ta bilde"}, {"Ny publisering"}, {"Ta bilde"}, {"Søk"}, {"Installerte apper"}, {"Spilles nå"}
         };
+        if (index == 1) {
+            Minecraft.getInstance().setScreen(new PhoneMessagesScreen(this));
+            return;
+        }
         if (index == 9) {
             Minecraft.getInstance().setScreen(new PhoneSocialSetupScreen(this, "minegram", "Minegram"));
             return;
