@@ -168,7 +168,11 @@ public final class PhoneAppScreen extends Screen {
         }
 
         if (appId == 0) {
-            graphics.drawCenteredString(font, "Siste aktivitet", center, top + 195, secondary);
+            String recentCall = PhoneClientData.calls().isEmpty()
+                    ? "Ingen anrop ennå"
+                    : font.plainSubstrByWidth(PhoneClientData.calls().get(PhoneClientData.calls().size() - 1),
+                            PhoneUi.WIDTH - 16);
+            graphics.drawCenteredString(font, recentCall, center, top + 195, secondary);
         } else if (appId == 1) {
             var entries = PhoneClientData.messageEntries().stream()
                     .filter(item -> selectedConversationNumber.isBlank()
