@@ -2,6 +2,7 @@ package com.kjelbotn.hmnphone.client.screen;
 
 import com.kjelbotn.hmnphone.client.PhoneClientData;
 import com.kjelbotn.hmnphone.common.PhoneNetwork;
+import com.kjelbotn.hmnphone.config.PhoneClientConfig;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
@@ -10,7 +11,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.util.FormattedCharSequence;
 
-/** Registration screen for HMN social apps. Credentials are hashed server-side. */
+/** Registration screen for Minegram and SnapCraft. Passwords are hashed server-side. */
 public final class PhoneSocialSetupScreen extends Screen {
     private final Screen home;
     private final String platform;
@@ -18,6 +19,9 @@ public final class PhoneSocialSetupScreen extends Screen {
     private EditBox usernameField;
     private EditBox passwordField;
     private long lastRequest;
+    private int left;
+    private int top;
+    private String inlineError = "";
 
     public PhoneSocialSetupScreen(Screen home, String platform, String title) {
         super(Component.literal(title));
@@ -28,24 +32,26 @@ public final class PhoneSocialSetupScreen extends Screen {
 
     @Override
     protected void init() {
+        left = PhoneUi.left(width);
+        top = PhoneUi.top(height);
         PhoneNetwork.requestSnapshot(4);
         lastRequest = System.currentTimeMillis();
         if (registered()) return;
-        int panelLeft = width - 310;
-        int panelTop = height - 260;
-        int center = panelLeft + 145;
-        usernameField = new EditBox(font, center - 110, panelTop + 82, 220, 24, Component.literal("Brukernavn"));
+
+        usernameField = new EditBox(font, left + 13, top + 91, PhoneUi.WIDTH - 26, 18, Component.literal("Brukernavn"));
         usernameField.setMaxLength(20);
-        usernameField.setHint(Component.literal("3–20 tegn, bokstaver/tall/_"));
+        usernameField.setHint(Component.literal("3–20 tegn"));
         addRenderableWidget(usernameField);
-        passwordField = new EditBox(font, center - 110, panelTop + 118, 220, 24, Component.literal("Passord"));
+
+        passwordField = new EditBox(font, left + 13, top + 119, PhoneUi.WIDTH - 26, 18, Component.literal("Passord"));
         passwordField.setMaxLength(64);
-        passwordField.setHint(Component.literal("Velg et tullepassord"));
+        passwordField.setHint(Component.literal("Velg tullepassord"));
         passwordField.setFormatter((value, cursor) ->
                 FormattedCharSequence.forward("*".repeat(value.length()), Style.EMPTY));
         addRenderableWidget(passwordField);
+
         addRenderableWidget(Button.builder(Component.literal("Opprett konto"), button -> register())
-                .bounds(center - 110, panelTop + 154, 220, 27).build());
+                .bounds(left + 13, top + 148, PhoneUi.WIDTH - 26, 20).build());
     }
 
     private boolean registered() {
@@ -56,18 +62,18 @@ public final class PhoneSocialSetupScreen extends Screen {
         String username = usernameField.getValue().strip();
         String password = passwordField.getValue();
         if (!username.matches("[A-Za-z0-9_]{3,20}") || password.length() < 4 || password.length() > 64) {
-            if (minecraft != null && minecraft.player != null)
-                minecraft.player.displayClientMessage(Component.literal("§cBrukernavn må ha 3–20 tegn. Passord må ha 4–64 tegn."), false);
+            inlineError = "Sjekk brukernavn/passord.";
             return;
         }
         PhoneNetwork.sendAction("social_register_" + platform, username, password);
         passwordField.setValue("");
+        inlineError = "Oppretter konto…";
         PhoneNetwork.requestSnapshot(4);
     }
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        if (System.currentTimeMillis() - lastRequest >= 2500L) {
+        if (System.currentTimeMillis() - lastRequest >= 2000L) {
             PhoneNetwork.requestSnapshot(4);
             lastRequest = System.currentTimeMillis();
         }
@@ -76,19 +82,25 @@ public final class PhoneSocialSetupScreen extends Screen {
             usernameField = null;
             passwordField = null;
         }
-        int center = width - 165;
-        int top = height - 145;
-        graphics.fill(center - 145, top - 115, center + 145, top + 125, 0xFF151923);
-        graphics.drawCenteredString(font, title, center, top - 90, 0xFFFFFFFF);
+
+        PhoneUi.drawPhone(graphics, font, left, top, title,
+                registered() ? "Konto klar" : "Opprett konto", PhoneClientConfig.DARK_MODE.get());
+        int center = left + PhoneUi.WIDTH / 2;
+        int primary = PhoneClientConfig.DARK_MODE.get() ? 0xFFEAF0F8 : 0xFF233247;
+        int secondary = PhoneClientConfig.DARK_MODE.get() ? 0xFF9EADC1 : 0xFF66768C;
+
         if (registered()) {
             String username = platform.equals("minegram") ? PhoneClientData.minegramUsername() : PhoneClientData.snapcraftUsername();
-            graphics.drawCenteredString(font, "@" + username, center, top - 15, 0xFF8DE0AA);
-            graphics.drawCenteredString(font, "Du logges inn automatisk med Minecraft-kontoen din.", center, top + 12, 0xFFB8C5D8);
-            graphics.drawCenteredString(font, "Du trenger ikke logge inn igjen.", center, top + 31, 0xFFB8C5D8);
+            graphics.drawCenteredString(font, "@" + username, center, top + 103, 0xFF8BE2B0);
+            graphics.drawCenteredString(font, "Automatisk innlogging", center, top + 128, primary);
+            graphics.drawCenteredString(font, "via Minecraft-kontoen.", center, top + 142, secondary);
+            graphics.drawCenteredString(font, "Du trenger ikke logge inn igjen.", center, top + 164, secondary);
         } else {
-            graphics.drawCenteredString(font, "Opprett kontoen din", center, top - 67, 0xFFB8C5D8);
-            graphics.drawCenteredString(font, "Bruk gjerne et rent køddepassord.", center, top + 76, 0xFFFFD27A);
-            graphics.drawCenteredString(font, "Ikke bruk passordet fra andre tjenester.", center, top + 92, 0xFF9CA9BD);
+            graphics.drawString(font, "BRUKERNAVN", left + 13, top + 80, secondary, false);
+            graphics.drawString(font, "PASSORD", left + 13, top + 108, secondary, false);
+            graphics.drawCenteredString(font, "Bruk gjerne et køddepassord.", center, top + 180, 0xFFFFD27A);
+            graphics.drawCenteredString(font, "Ikke bruk passord fra andre steder.", center, top + 194, secondary);
+            if (!inlineError.isBlank()) graphics.drawCenteredString(font, inlineError, center, top + 215, 0xFFFF8585);
         }
         super.render(graphics, mouseX, mouseY, partialTick);
     }
@@ -100,7 +112,5 @@ public final class PhoneSocialSetupScreen extends Screen {
     }
 
     @Override
-    public boolean isPauseScreen() {
-        return false;
-    }
+    public boolean isPauseScreen() { return false; }
 }
