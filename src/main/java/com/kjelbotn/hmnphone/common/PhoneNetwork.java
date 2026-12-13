@@ -4,7 +4,6 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.Gson;
 import com.kjelbotn.hmnphone.HMNPhone;
-import net.neoforged.fml.DistExecutor;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -12,7 +11,6 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.Dist;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
@@ -41,7 +39,7 @@ public final class PhoneNetwork {
         var registrar = event.registrar("1");
         registrar.playToServer(RequestSnapshot.TYPE, RequestSnapshot.STREAM_CODEC, PhoneNetwork::handleRequest);
         registrar.playToClient(PhoneSnapshot.TYPE, PhoneSnapshot.STREAM_CODEC, (payload, context) ->
-                DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.kjelbotn.hmnphone.client.PhoneClientData.accept(payload.json())));
+                context.enqueueWork(() -> com.kjelbotn.hmnphone.client.PhoneClientData.accept(payload.json())));
     }
 
     public static void requestSnapshot(int appId) {
