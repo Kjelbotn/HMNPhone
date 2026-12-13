@@ -181,8 +181,37 @@ public final class PhoneAppScreen extends Screen {
             }
         }
         if (appId == 0 || appId == 1 || appId == 2) graphics.drawString(font, "NUMMER", left + 28, top + 192, secondary);
-        if (appId == 1) graphics.drawString(font, "MELDING", left + 28, top + 229, secondary);
+        if (appId == 1) graphics.drawString(font, "MELDING", left + 28, top + 229, secondary);\n        if (appId == 1 || appId == 2) graphics.drawString(font, "Trykk på en oppføring for å velge nummer.", left + 24, top + 337, secondary, false);
         super.render(graphics, mouseX, mouseY, partialTick);
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == 0 && (appId == 1 || appId == 2) && numberField != null) {
+            int listY = top + 350;
+            int maxRows = 4;
+            if (mouseX >= left + 18 && mouseX <= left + 292 && mouseY >= listY - 3 && mouseY < listY + maxRows * 15) {
+                int row = (int) ((mouseY - listY) / 15);
+                if (appId == 2) {
+                    var entries = PhoneClientData.contactEntries();
+                    int first = Math.max(0, entries.size() - maxRows);
+                    int index = first + row;
+                    if (index >= 0 && index < entries.size()) {
+                        numberField.setValue(entries.get(index).number().replace(" ", ""));
+                        return true;
+                    }
+                } else {
+                    var entries = PhoneClientData.messageEntries();
+                    int first = Math.max(0, entries.size() - maxRows);
+                    int index = first + row;
+                    if (index >= 0 && index < entries.size()) {
+                        numberField.setValue(entries.get(index).number().replace(" ", ""));
+                        return true;
+                    }
+                }
+            }
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override
