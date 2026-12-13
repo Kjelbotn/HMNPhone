@@ -23,6 +23,7 @@ public final class PhoneAppScreen extends Screen {
     private int left;
     private int top;
     private long lastSnapshotRequest;
+    private String selectedConversationNumber = "";
 
     public PhoneAppScreen(Screen home, String appName, String subtitle, String description, int appId, String... actions) {
         super(Component.literal(appName));
@@ -63,7 +64,7 @@ public final class PhoneAppScreen extends Screen {
             addAction("Avslutt", left + 192, top + 388, 90, 25, () -> runCommand("phone call end"));
         } else if (appId == 1) {
             addAction("Send SMS", left + 28, top + 275, 254, 29, this::runMessageCommand);
-            addAction("Åpne innboks", left + 28, top + 311, 254, 29, () -> runCommand("phone inbox"));
+            addAction("Alle meldinger", left + 28, top + 311, 254, 29, () -> { selectedConversationNumber = ""; PhoneNetwork.requestSnapshot(appId); });
         } else if (appId == 2) {
             addAction("Legg til kontakt", left + 28, top + 245, 254, 29, () -> runNumberCommand("phone contact add "));
             addAction("Fjern kontakt", left + 28, top + 280, 254, 29, () -> runNumberCommand("phone contact remove "));
@@ -168,7 +169,11 @@ public final class PhoneAppScreen extends Screen {
                 case 2 -> PhoneClientData.contacts();
                 case 3 -> PhoneClientData.calls();
                 case 4 -> java.util.List.of("Uleste meldinger: " + PhoneClientData.unread(), "Ubesvarte anrop: " + PhoneClientData.missed());
-                case 1 -> PhoneClientData.messages();
+                case 1 -> PhoneClientData.messageEntries().stream()
+                        .filter(item -> selectedConversationNumber.isBlank()
+                                || item.number().replace(" ", "").equals(selectedConversationNumber))
+                        .map(item -> (item.incoming() ? "Fra " : "Til ") + item.name() + ": " + item.body())
+                        .toList();
                 default -> java.util.List.of();
             };
             int listY = appId == 1 || appId == 2 ? top + 350 : appId == 4 ? top + 310 : top + 275;
@@ -187,7 +192,10 @@ public final class PhoneAppScreen extends Screen {
         }
         if (appId == 0 || appId == 1 || appId == 2) graphics.drawString(font, "NUMMER", left + 28, top + 192, secondary);
         if (appId == 1) graphics.drawString(font, "MELDING", left + 28, top + 229, secondary);
-        if (appId == 1 || appId == 2) graphics.drawString(font, "Trykk på en oppføring for å velge nummer.", left + 24, top + 337, secondary, false);
+        if (appId == 1 || appId == 2) graphics.drawString(font,
+                appId == 1 ? (selectedConversationNumber.isBlank() ? "Trykk på en melding for å åpne samtalen." : "Samtale med " + selectedConversationNumber)
+                        : "Trykk på en oppføring for å velge nummer.",
+                left + 24, top + 337, secondary, false);
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 
@@ -204,6 +212,7 @@ public final class PhoneAppScreen extends Screen {
                     int index = first + row;
                     if (index >= 0 && index < entries.size()) {
                         numberField.setValue(entries.get(index).number().replace(" ", ""));
+                        selectedConversationNumber = entries.get(index).number().replace(" ", "");
                         return true;
                     }
                 } else {
@@ -212,6 +221,7 @@ public final class PhoneAppScreen extends Screen {
                     int index = first + row;
                     if (index >= 0 && index < entries.size()) {
                         numberField.setValue(entries.get(index).number().replace(" ", ""));
+                        selectedConversationNumber = entries.get(index).number().replace(" ", "");
                         return true;
                     }
                 }
