@@ -23,8 +23,8 @@ public final class PhoneSettingsScreen extends Screen {
 
     @Override
     protected void init() {
-        panelLeft = (this.width - 310) / 2;
-        panelTop = (this.height - 430) / 2;
+        panelLeft = this.width - 330;
+        panelTop = this.height - 450;
 
         int buttonX = panelLeft + 25;
         int buttonWidth = 260;
@@ -78,7 +78,6 @@ public final class PhoneSettingsScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        this.renderBackground(graphics, mouseX, mouseY, partialTick);
 
         int left = panelLeft;
         int top = panelTop;
@@ -90,7 +89,7 @@ public final class PhoneSettingsScreen extends Screen {
 
         graphics.fill(left - 4, top - 4, right + 4, bottom + 4, 0xFF08090D);
         graphics.fill(left, top, right, bottom, panelColor);
-        graphics.drawCenteredString(this.font, "Innstillinger", this.width / 2, top + 30, primaryText);
+        graphics.drawCenteredString(this.font, "Innstillinger", panelLeft + 155, top + 30, primaryText);
         graphics.drawCenteredString(this.font, "Tilpass HMN Phone", this.width / 2, top + 51, secondaryText);
         graphics.drawString(this.font, "UTSEENDE OG BRUK", left + 25, top + 82, secondaryText);
 
