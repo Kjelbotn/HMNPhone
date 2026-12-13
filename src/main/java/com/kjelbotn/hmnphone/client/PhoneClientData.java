@@ -14,6 +14,8 @@ public final class PhoneClientData {
     private static boolean setupComplete;
     private static boolean minegramRegistered;
     private static boolean snapcraftRegistered;
+    private static String minegramUsername = "";
+    private static String snapcraftUsername = "";
     private static int unread;
     private static int missed;
     private static List<String> contacts = List.of();
@@ -34,6 +36,8 @@ public final class PhoneClientData {
             setupComplete = root.has("setupComplete") && root.get("setupComplete").getAsBoolean();
             minegramRegistered = root.has("minegramRegistered") && root.get("minegramRegistered").getAsBoolean();
             snapcraftRegistered = root.has("snapcraftRegistered") && root.get("snapcraftRegistered").getAsBoolean();
+            minegramUsername = root.has("minegramUsername") ? root.get("minegramUsername").getAsString() : "";
+            snapcraftUsername = root.has("snapcraftUsername") ? root.get("snapcraftUsername").getAsString() : "";
             numberChoices = new ArrayList<>();
             if (root.has("numberChoices") && root.getAsJsonArray("numberChoices") != null)
                 for (var choice : root.getAsJsonArray("numberChoices")) numberChoices.add(choice.getAsString());
@@ -90,6 +94,8 @@ public final class PhoneClientData {
     public static boolean setupComplete() { return setupComplete; }
     public static boolean minegramRegistered() { return minegramRegistered; }
     public static boolean snapcraftRegistered() { return snapcraftRegistered; }
+    public static String minegramUsername() { return minegramUsername; }
+    public static String snapcraftUsername() { return snapcraftUsername; }
     public static int unread() { return unread; }
     public static int missed() { return missed; }
     public static List<String> contacts() { return contacts; }
