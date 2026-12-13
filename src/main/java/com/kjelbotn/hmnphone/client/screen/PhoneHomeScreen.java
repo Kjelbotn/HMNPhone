@@ -23,6 +23,7 @@ public final class PhoneHomeScreen extends Screen {
     private EditBox displayNameField;
     private String selectedNumber = "";
     private boolean setupSubmitted;
+    private long setupSubmittedAt;
 
     public PhoneHomeScreen() {
         super(Component.literal("HMN Phone"));
@@ -50,6 +51,10 @@ public final class PhoneHomeScreen extends Screen {
             stage = Stage.HOME;
             setupSubmitted = false;
             clearWidgets();
+        } else if (setupSubmitted && now - setupSubmittedAt > 3000L) {
+            setupSubmitted = false;
+            if (minecraft != null && minecraft.player != null)
+                minecraft.player.displayClientMessage(Component.literal("§cKunne ikke lagre oppsettet. Velg et annet nummer og prøv igjen."), false);
         }
         if (now - lastSnapshotRequest >= 2500L) {
             PhoneNetwork.requestSnapshot(4);
@@ -225,6 +230,7 @@ public final class PhoneHomeScreen extends Screen {
                             minecraft.player.displayClientMessage(Component.literal("§cVelg navn og telefonnummer først."), false);
                     } else {
                         setupSubmitted = true;
+                        setupSubmittedAt = System.currentTimeMillis();
                         PhoneNetwork.sendAction("setup", selectedNumber, name);
                         PhoneNetwork.requestSnapshot(4);
                     }
@@ -278,6 +284,14 @@ public final class PhoneHomeScreen extends Screen {
                 {"Se direktesendinger", "Følger"}, {"Ta bilde", "Bilder"}, {"Ny publisering", "Aktivitetsfeed"},
                 {"Ta bilde", "Send til kontakt"}, {"Søk"}, {"Installerte apper", "Butikk"}, {"Spilles nå", "Spillelister"}
         };
+        if (index == 9) {
+            Minecraft.getInstance().setScreen(new PhoneSocialSetupScreen(this, "minegram", "Minegram"));
+            return;
+        }
+        if (index == 10) {
+            Minecraft.getInstance().setScreen(new PhoneSocialSetupScreen(this, "snapcraft", "SnapCraft"));
+            return;
+        }
         Minecraft.getInstance().setScreen(new PhoneAppScreen(this, names[index], subtitles[index],
                 descriptions[index], index, actions[index]));
     }
