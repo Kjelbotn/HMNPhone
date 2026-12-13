@@ -39,6 +39,10 @@ public final class PhoneCallScreen extends Screen {
             addRenderableWidget(Button.builder(Component.literal("Avslutt samtale"), button ->
                     PhoneNetwork.sendAction("end", "", ""))
                     .bounds(center - 100, top + 75, 200, 30).build());
+        } else if ("RINGING".equals(call.status())) {
+            addRenderableWidget(Button.builder(Component.literal("Avbryt anrop"), button ->
+                    PhoneNetwork.sendAction("cancel", "", ""))
+                    .bounds(center - 100, top + 75, 200, 30).build());
         } else {
             addRenderableWidget(Button.builder(Component.literal("Lukk"), button -> onClose())
                     .bounds(center - 90, top + 75, 180, 24).build());
