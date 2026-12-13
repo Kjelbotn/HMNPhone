@@ -62,6 +62,8 @@ public final class PhoneAppScreen extends Screen {
         } else if (appId == 0) {
             addDialPad();
             addAction("Ring", left + 13, top + 151, PhoneUi.WIDTH - 26, 18, this::runCall);
+            addAction("Siste anrop  ›", left + 13, top + 174, PhoneUi.WIDTH - 26, 17,
+                    () -> openRelatedApp(3));
         } else if (appId == 2) {
             addAction("Legg til", left + 13, top + 81, 46, 17, () -> runNumberAction("contact_add"));
             addAction("Fjern", left + 65, top + 81, 46, 17, () -> runNumberAction("contact_remove"));
@@ -136,8 +138,12 @@ public final class PhoneAppScreen extends Screen {
         String[] names = {"Telefon", "Meldinger", "Kontakter", "Samtalelogg", "Varsler"};
         String[] subtitles = {"Ring spillere", "SMS og samtaler", "Dine kontakter", "Anropshistorikk", "Aktivitet"};
         String[] descriptions = {"Tast inn et nummer", "Send SMS", "Administrer kontakter", "Se anrop", "Varsler"};
-        Minecraft.getInstance().setScreen(new PhoneAppScreen(home, names[target], subtitles[target],
-                descriptions[target], target));
+        if (target == 1) {
+            Minecraft.getInstance().setScreen(new PhoneMessagesScreen(home));
+        } else {
+            Minecraft.getInstance().setScreen(new PhoneAppScreen(home, names[target], subtitles[target],
+                    descriptions[target], target));
+        }
     }
 
     @Override
@@ -148,8 +154,7 @@ public final class PhoneAppScreen extends Screen {
             lastSnapshotRequest = now;
         }
 
-        PhoneUi.drawPhone(graphics, font, left, top, appName,
-                PhoneClientData.loaded() ? PhoneClientData.number() : "Kobler til…",
+        PhoneUi.drawPhone(graphics, font, left, top, appName, "",
                 PhoneClientConfig.DARK_MODE.get());
         int center = left + PhoneUi.WIDTH / 2;
         int primary = PhoneClientConfig.DARK_MODE.get() ? 0xFFEAF0F8 : 0xFF233247;
