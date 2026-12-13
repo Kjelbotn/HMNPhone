@@ -3,9 +3,12 @@ package com.kjelbotn.hmnphone;
 import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
+import com.kjelbotn.hmnphone.config.PhoneClientConfig;
 
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModLoadingContext;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
 
 /**
  * Main entry point for HMN Phone.
@@ -20,6 +23,10 @@ public final class HMNPhone {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public HMNPhone(IEventBus modEventBus) {
+        ModLoadingContext.get().getActiveContainer().registerConfig(
+                ModConfig.Type.CLIENT,
+                PhoneClientConfig.SPEC
+        );
         LOGGER.info("HMN Phone is initializing.");
     }
 }
