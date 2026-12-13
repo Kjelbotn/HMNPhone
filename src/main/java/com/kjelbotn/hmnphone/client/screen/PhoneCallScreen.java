@@ -36,10 +36,10 @@ public final class PhoneCallScreen extends Screen {
             addButton("Avslutt", left + 13, top + 153, PhoneUi.WIDTH - 26, 19,
                     () -> PhoneNetwork.sendAction("end", "", ""));
         } else if ("RINGING".equals(call.status())) {
-            addButton("Avbryt", left + 13, top + 171, PhoneUi.WIDTH - 26, 23,
+            addButton("Avbryt", left + 13, top + 153, PhoneUi.WIDTH - 26, 19,
                     () -> PhoneNetwork.sendAction("cancel", "", ""));
         } else {
-            addButton("Lukk", left + 13, top + 180, PhoneUi.WIDTH - 26, 21, this::onClose);
+            addButton("Lukk", left + 13, top + 165, PhoneUi.WIDTH - 26, 18, this::onClose);
         }
     }
 
