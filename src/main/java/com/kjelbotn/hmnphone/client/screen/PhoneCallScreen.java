@@ -19,8 +19,8 @@ public final class PhoneCallScreen extends Screen {
 
     @Override
     protected void init() {
-        int center = width / 2;
-        int top = height / 2;
+        int center = width - 175;
+        int top = height - 145;
         PhoneClientData.CurrentCall call = PhoneClientData.currentCall();
         controlsState = call == null ? "ended" : call.status() + ":" + call.incoming();
         if (call == null) {
@@ -51,9 +51,8 @@ public final class PhoneCallScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        renderBackground(graphics, mouseX, mouseY, partialTick);
-        int center = width / 2;
-        int top = height / 2;
+        int center = width - 175;
+        int top = height - 145;
         PhoneClientData.CurrentCall call = PhoneClientData.currentCall();
         String nextControlsState = call == null ? "ended" : call.status() + ":" + call.incoming();
         if (!nextControlsState.equals(controlsState)) {
