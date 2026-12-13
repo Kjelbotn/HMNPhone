@@ -36,6 +36,8 @@ public final class PhoneSocialSetupScreen extends Screen {
         top = PhoneUi.top(height);
         PhoneNetwork.requestSnapshot(4);
         lastRequest = System.currentTimeMillis();
+        addRenderableWidget(Button.builder(Component.literal("‹  Hjem"), button -> onClose())
+                .bounds(left + 13, top + 236, PhoneUi.WIDTH - 26, 18).build());
         if (registered()) return;
 
         usernameField = new EditBox(font, left + 13, top + 91, PhoneUi.WIDTH - 26, 18, Component.literal("Brukernavn"));
