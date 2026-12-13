@@ -49,17 +49,17 @@ public final class PhoneAppScreen extends Screen {
         }
 
         if (appId == 0) {
-            addAction("Ring", top + 245, () -> runCommand("phone call " + number()));
+            addAction("Ring", top + 245, () -> runNumberCommand("phone call "));
             addAction("Svar på anrop", top + 282, () -> runCommand("phone call answer"));
             addAction("Avvis anrop", top + 319, () -> runCommand("phone call decline"));
             addAction("Avslutt samtale", top + 356, () -> runCommand("phone call end"));
             addAction("Samtalelogg", top + 393, () -> runCommand("phone history"));
         } else if (appId == 1) {
-            addAction("Send SMS", top + 275, () -> runCommand("phone message " + number() + " " + message()));
+            addAction("Send SMS", top + 275, () -> runMessageCommand());
             addAction("Åpne innboks", top + 312, () -> runCommand("phone inbox"));
         } else if (appId == 2) {
-            addAction("Legg til kontakt", top + 245, () -> runCommand("phone contact add " + number()));
-            addAction("Fjern kontakt", top + 282, () -> runCommand("phone contact remove " + number()));
+            addAction("Legg til kontakt", top + 245, () -> runNumberCommand("phone contact add "));
+            addAction("Fjern kontakt", top + 282, () -> runNumberCommand("phone contact remove "));
             addAction("Vis kontakter", top + 319, () -> runCommand("phone contact list"));
         } else {
             for (int i = 0; i < actions.length && i < 4; i++) {
@@ -83,8 +83,25 @@ public final class PhoneAppScreen extends Screen {
     }
 
     private String message() {
-        if (messageField == null) return "";
-        return messageField.getValue().replace("\\", "\\\\").replace("\"", "\\\"");
+        return messageField == null ? "" : messageField.getValue().strip();
+    }
+
+    private void runNumberCommand(String prefix) {
+        if (!number().matches("\\d{8}")) {
+            Minecraft.getInstance().player.displayClientMessage(
+                    Component.literal("§cSkriv inn et gyldig nummer med 8 siffer."), false);
+            return;
+        }
+        runCommand(prefix + number());
+    }
+
+    private void runMessageCommand() {
+        if (!number().matches("\\d{8}") || message().isBlank()) {
+            Minecraft.getInstance().player.displayClientMessage(
+                    Component.literal("§cFyll inn et gyldig nummer og en melding."), false);
+            return;
+        }
+        runCommand("phone message " + number() + " " + message());
     }
 
     private void runCommand(String command) {
