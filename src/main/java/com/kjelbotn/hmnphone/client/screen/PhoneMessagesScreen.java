@@ -68,6 +68,9 @@ public final class PhoneMessagesScreen extends Screen {
         String heading = !selectedNumber.isBlank() ? selectedName
                 : choosingContact ? "Ny melding" : "Meldinger";
         PhoneUi.drawPhone(g, font, left, top, heading, "", dark());
+        if (!selectedNumber.isBlank() || choosingContact) {
+            g.drawString(font, "‹", left + 8, top + 27, primary(), false);
+        }
 
         if (!selectedNumber.isBlank()) {
             renderConversation(g);
