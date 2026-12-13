@@ -4,7 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.Gson;
 import com.kjelbotn.hmnphone.HMNPhone;
-import com.neoforged.fml.DistExecutor;
+import net.neoforged.fml.DistExecutor;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -13,12 +13,10 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.Dist;
-import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 /** Server-authoritative data snapshots for the HMN Phone interface. */
-@EventBusSubscriber(modid = HMNPhone.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
 public final class PhoneNetwork {
     private static final Gson GSON = new Gson();
 
