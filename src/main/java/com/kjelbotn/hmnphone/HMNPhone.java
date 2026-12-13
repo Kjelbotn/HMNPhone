@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
 import com.kjelbotn.hmnphone.config.PhoneClientConfig;
+import com.kjelbotn.hmnphone.common.PhoneNetwork;
 
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModLoadingContext;
@@ -27,6 +28,7 @@ public final class HMNPhone {
                 ModConfig.Type.CLIENT,
                 PhoneClientConfig.SPEC
         );
+        modEventBus.addListener(PhoneNetwork::register);
         LOGGER.info("HMN Phone is initializing.");
     }
 }
