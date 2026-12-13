@@ -147,6 +147,14 @@ public final class PhoneServerData extends SavedData {
         return null;
     }
 
+    public CallRecord getOutgoingRingingCall(UUID player) {
+        for (int i = calls.size() - 1; i >= 0; i--) {
+            CallRecord call = calls.get(i);
+            if (call.caller().equals(player) && call.status().equals("RINGING")) return call;
+        }
+        return null;
+    }
+
     public CallRecord getActiveCall(UUID player) {
         for (int i = calls.size() - 1; i >= 0; i--) {
             CallRecord call = calls.get(i);
