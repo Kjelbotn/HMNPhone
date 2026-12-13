@@ -132,6 +132,10 @@ public final class PhoneHomeScreen extends Screen {
     private void renderHome(GuiGraphics g, int left, int top) {
         int startX = left + 5;
         int startY = top + PhoneUi.GRID_START_Y;
+        g.drawString(font, "Hjem", left + 10, top + 29,
+                PhoneClientConfig.DARK_MODE.get() ? 0xFFF4F7FC : 0xFF26364B, false);
+        g.drawString(font, "Din verden", left + 10, top + 39,
+                PhoneClientConfig.DARK_MODE.get() ? 0xFF9EADC1 : 0xFF718198, false);
         for (int slot = 0; slot < LAUNCHER_APPS.length; slot++) {
             int appId = LAUNCHER_APPS[slot];
             if (appId < 0) continue;
@@ -148,13 +152,12 @@ public final class PhoneHomeScreen extends Screen {
                     PhoneClientConfig.DARK_MODE.get() ? 0xFFE7EDF7 : 0xFF263448);
         }
 
-        PhoneUi.fillRounded(g, left + 9, top + 200, PhoneUi.WIDTH - 18, 18, 8,
-                PhoneClientConfig.DARK_MODE.get() ? 0xFF303D50 : 0xFFDCE5F0);
-        String[] dock = {"Tlf", "SMS", "Kont"};
-        for (int i = 0; i < 3; i++) {
-            g.drawCenteredString(font, dock[i], left + 29 + i * 32, top + 206,
-                    PhoneClientConfig.DARK_MODE.get() ? 0xFFF5F7FB : 0xFF263448);
-        }
+        // Translucent iOS-style dock with the three everyday apps.
+        PhoneUi.fillRounded(g, left + 8, top + 197, PhoneUi.WIDTH - 16, 25, 12,
+                PhoneClientConfig.DARK_MODE.get() ? 0xC8324054 : 0xC9FFFFFF);
+        PhoneUi.drawAppIcon(g, font, 0, left + 17, top + 199, false);
+        PhoneUi.drawAppIcon(g, font, 1, left + 52, top + 199, PhoneClientData.unread() > 0);
+        PhoneUi.drawAppIcon(g, font, 2, left + 87, top + 199, false);
     }
 
     @Override
