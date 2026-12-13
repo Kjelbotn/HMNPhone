@@ -192,7 +192,7 @@ public final class PhoneAppScreen extends Screen {
             graphics.drawCenteredString(font, "Ubesvarte anrop", left + PhoneUi.WIDTH / 2, top + 154, secondary);
             graphics.drawCenteredString(font, Integer.toString(PhoneClientData.missed()), left + PhoneUi.WIDTH / 2, top + 169, primary);
         } else {
-            graphics.drawCenteredString(font, description, left + PhoneUi.WIDTH / 2, top + 86, primary);
+            graphics.drawCenteredString(font, font.plainSubstrByWidth(description, PhoneUi.WIDTH - 20), left + PhoneUi.WIDTH / 2, top + 86, primary);
             graphics.drawCenteredString(font, "Denne appen er under utvikling.", left + PhoneUi.WIDTH / 2, top + 101, secondary);
         }
 
@@ -220,6 +220,10 @@ public final class PhoneAppScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == 0 && mouseX >= left + PhoneUi.WIDTH - 19 && mouseY >= top + 25 && mouseY <= top + 43) {
+            onClose();
+            return true;
+        }
         if (button == 0 && (appId == 1 || appId == 2) && numberField != null) {
             int listY = appId == 1 ? top + 141 : top + 145;
             int maxRows = 6;
