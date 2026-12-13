@@ -10,7 +10,6 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
@@ -58,7 +57,9 @@ public final class PhoneNetwork {
         root.addProperty("missed", data.getMissedCallCount(player.getUUID()));
 
         JsonArray contacts = new JsonArray();
+        int contactCount = 0;
         for (var id : data.getContacts(player.getUUID())) {
+            if (contactCount++ >= 100) break;
             var contact = data.getPlayer(id);
             if (contact == null) continue;
             JsonObject item = new JsonObject();
@@ -69,7 +70,9 @@ public final class PhoneNetwork {
         root.add("contacts", contacts);
 
         JsonArray messages = new JsonArray();
-        for (var message : data.getMessages(player.getUUID())) {
+        var allMessages = data.getMessages(player.getUUID());
+        for (int i = Math.max(0, allMessages.size() - 40); i < allMessages.size(); i++) {
+            var message = allMessages.get(i);
             boolean incoming = message.recipient().equals(player.getUUID());
             var other = data.getPlayer(incoming ? message.sender() : message.recipient());
             JsonObject item = new JsonObject();
@@ -83,7 +86,9 @@ public final class PhoneNetwork {
         root.add("messages", messages);
 
         JsonArray calls = new JsonArray();
-        for (var call : data.getCalls(player.getUUID())) {
+        var allCalls = data.getCalls(player.getUUID());
+        for (int i = Math.max(0, allCalls.size() - 40); i < allCalls.size(); i++) {
+            var call = allCalls.get(i);
             boolean outgoing = call.caller().equals(player.getUUID());
             var other = data.getPlayer(outgoing ? call.recipient() : call.caller());
             JsonObject item = new JsonObject();
