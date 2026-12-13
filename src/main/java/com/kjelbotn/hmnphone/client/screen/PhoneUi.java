@@ -67,7 +67,7 @@ public final class PhoneUi {
         fillCircle(g, x + WIDTH / 2 + 9, y + 8, 1, 0xFF18283A);
 
         int statusText = dark ? 0xFFF4F7FC : 0xFF1C2A3D;
-        g.drawString(font, worldClock(), x + 10, y + 13, statusText, false);
+        drawString(g, font, worldClock(), x + 10, y + 13, statusText, false);
         // Cellular reception, carrier dot and battery.
         int signalX = x + WIDTH - 39;
         for (int bar = 0; bar < 4; bar++) {
@@ -83,13 +83,13 @@ public final class PhoneUi {
         int secondary = dark ? 0xFFA9B6C8 : 0xFF64748B;
         if (title != null && !title.isBlank()) {
             String heading = font.plainSubstrByWidth(title, WIDTH - 34);
-            g.drawCenteredString(font, heading, x + WIDTH / 2, y + 28, primary);
+            drawCenteredString(g, font, heading, x + WIDTH / 2, y + 28, primary);
         }
         if (subtitle != null && !subtitle.isBlank()) {
             String line = font.plainSubstrByWidth(subtitle, WIDTH - 18);
-            g.drawCenteredString(font, line, x + WIDTH / 2, y + 40, secondary);
+            drawCenteredString(g, font, line, x + WIDTH / 2, y + 40, secondary);
         }
-        g.drawString(font, "×", x + WIDTH - 13, y + 27, secondary, false);
+        drawString(g, font, "×", x + WIDTH - 13, y + 27, secondary, false);
     }
 
     /** Converts the world's 24,000-tick day cycle to a readable HH:mm clock. */
@@ -269,6 +269,6 @@ public final class PhoneUi {
     public static void drawPillButton(GuiGraphics g, Font font, int x, int y, int width, int height, String label, int color) {
         fillRounded(g, x, y, width, height, Math.min(6, height / 2), color);
         String text = font.plainSubstrByWidth(label, width - 8);
-        g.drawCenteredString(font, text, x + width / 2, y + (height - 8) / 2, 0xFFFFFFFF);
+        drawCenteredString(g, font, text, x + width / 2, y + (height - 8) / 2, 0xFFFFFFFF);
     }
 }
