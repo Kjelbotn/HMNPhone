@@ -1,5 +1,8 @@
 package com.kjelbotn.hmnphone.client.screen;
 
+import com.kjelbotn.hmnphone.config.PhoneClientConfig;
+
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -27,7 +30,7 @@ public final class PhoneHomeScreen extends Screen {
 
         // Device frame and screen.
         graphics.fill(left - 4, top - 4, right + 4, bottom + 4, 0xFF08090D);
-        graphics.fill(left, top, right, bottom, 0xFF151923);
+        graphics.fill(left, top, right, bottom, PhoneClientConfig.DARK_MODE.get() ? 0xFF151923 : 0xFFF0F3F8);
         graphics.fill(left + 1, top + 1, right - 1, top + 5, 0xFF252D3B);
 
         // Status bar.
@@ -35,8 +38,8 @@ public final class PhoneHomeScreen extends Screen {
         graphics.drawString(this.font, "HMN", right - 48, top + 15, 0xFFB8C5D8, false);
 
         // Header and date.
-        graphics.drawCenteredString(this.font, "HMN Phone", this.width / 2, top + 49, 0xFFFFFFFF);
-        graphics.drawCenteredString(this.font, "Din verden. I lomma.", this.width / 2, top + 66, 0xFF9CA9BD);
+        graphics.drawCenteredString(this.font, "HMN Phone", this.width / 2, top + 49, PhoneClientConfig.DARK_MODE.get() ? 0xFFFFFFFF : 0xFF172033);
+        graphics.drawCenteredString(this.font, "Din verden. I lomma.", this.width / 2, top + 66, PhoneClientConfig.DARK_MODE.get() ? 0xFF9CA9BD : 0xFF647087);
 
         // App grid.
         String[][] apps = {
@@ -65,7 +68,7 @@ public final class PhoneHomeScreen extends Screen {
             graphics.fill(x + 8, y, x + 58, y + 50, 0xFF252D3B);
             graphics.fill(x + 9, y + 1, x + 57, y + 49, colors[index]);
             graphics.drawCenteredString(this.font, appSymbol(index), x + 33, y + 17, 0xFFFFFFFF);
-            graphics.drawCenteredString(this.font, apps[row][column], x + 33, y + 57, 0xFFE6EAF2);
+            graphics.drawCenteredString(this.font, apps[row][column], x + 33, y + 57, PhoneClientConfig.DARK_MODE.get() ? 0xFFE6EAF2 : 0xFF263247);
         }
 
         // Dock.
@@ -94,6 +97,24 @@ public final class PhoneHomeScreen extends Screen {
             case 11 -> "⚙";
             default -> "•";
         };
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == 0) {
+            int top = (this.height - PHONE_HEIGHT) / 2;
+            int startX = this.width / 2 - (66 * 4 + 8 * 3) / 2;
+            int startY = top + 111;
+            int settingsX = startX + 3 * 74;
+            int settingsY = startY + 2 * 82;
+
+            if (mouseX >= settingsX && mouseX <= settingsX + 66
+                    && mouseY >= settingsY && mouseY <= settingsY + 74) {
+                Minecraft.getInstance().setScreen(new PhoneSettingsScreen(this));
+                return true;
+            }
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override
