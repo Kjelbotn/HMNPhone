@@ -1,27 +1,33 @@
 package com.kjelbotn.hmnphone.client.screen;
 
 import com.kjelbotn.hmnphone.config.PhoneClientConfig;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
-/** Shared in-phone app page with consistent navigation and visual styling. */
+/** In-phone app page. Core phone actions are sent through the server's command dispatcher. */
 public final class PhoneAppScreen extends Screen {
     private final Screen home;
     private final String appName;
     private final String subtitle;
     private final String description;
+    private final int appId;
     private final String[] actions;
+    private EditBox numberField;
+    private EditBox messageField;
     private int left;
     private int top;
 
-    public PhoneAppScreen(Screen home, String appName, String subtitle, String description, String... actions) {
+    public PhoneAppScreen(Screen home, String appName, String subtitle, String description, int appId, String... actions) {
         super(Component.literal(appName));
         this.home = home;
         this.appName = appName;
         this.subtitle = subtitle;
         this.description = description;
+        this.appId = appId;
         this.actions = actions;
     }
 
@@ -29,16 +35,63 @@ public final class PhoneAppScreen extends Screen {
     protected void init() {
         left = (width - 310) / 2;
         top = (height - 470) / 2;
-        int y = top + 210;
-        for (int i = 0; i < actions.length; i++) {
-            final String action = actions[i];
-            Button appAction = Button.builder(Component.literal(action), button -> {})
-                    .bounds(left + 28, y + i * 38, 254, 30).build();
-            appAction.active = false;
-            addRenderableWidget(appAction);
+        if (appId == 0 || appId == 1 || appId == 2) {
+            numberField = new EditBox(font, left + 28, top + 205, 254, 25, Component.literal("Telefonnummer"));
+            numberField.setMaxLength(16);
+            numberField.setHint(Component.literal("461 25 167"));
+            addRenderableWidget(numberField);
+        }
+        if (appId == 1) {
+            messageField = new EditBox(font, left + 28, top + 240, 254, 25, Component.literal("Melding"));
+            messageField.setMaxLength(500);
+            messageField.setHint(Component.literal("Skriv en melding…"));
+            addRenderableWidget(messageField);
+        }
+
+        if (appId == 0) {
+            addAction("Ring", top + 245, () -> runCommand("phone call " + number()));
+            addAction("Svar på anrop", top + 282, () -> runCommand("phone call answer"));
+            addAction("Avvis anrop", top + 319, () -> runCommand("phone call decline"));
+            addAction("Avslutt samtale", top + 356, () -> runCommand("phone call end"));
+            addAction("Samtalelogg", top + 393, () -> runCommand("phone history"));
+        } else if (appId == 1) {
+            addAction("Send SMS", top + 275, () -> runCommand("phone message " + number() + " " + message()));
+            addAction("Åpne innboks", top + 312, () -> runCommand("phone inbox"));
+        } else if (appId == 2) {
+            addAction("Legg til kontakt", top + 245, () -> runCommand("phone contact add " + number()));
+            addAction("Fjern kontakt", top + 282, () -> runCommand("phone contact remove " + number()));
+            addAction("Vis kontakter", top + 319, () -> runCommand("phone contact list"));
+        } else {
+            for (int i = 0; i < actions.length && i < 4; i++) {
+                Button unavailable = Button.builder(Component.literal(actions[i] + " · Kommer senere"), button -> {})
+                        .bounds(left + 28, top + 220 + i * 38, 254, 30).build();
+                unavailable.active = false;
+                addRenderableWidget(unavailable);
+            }
         }
         addRenderableWidget(Button.builder(Component.literal("‹  Hjem"), button -> onClose())
-                .bounds(left + 28, top + 410, 254, 30).build());
+                .bounds(left + 28, top + 430, 254, 26).build());
+    }
+
+    private void addAction(String label, int y, Runnable action) {
+        addRenderableWidget(Button.builder(Component.literal(label), button -> action.run())
+                .bounds(left + 28, y, 254, 30).build());
+    }
+
+    private String number() {
+        return numberField == null ? "" : numberField.getValue().replace(" ", "").replace("-", "");
+    }
+
+    private String message() {
+        if (messageField == null) return "";
+        return messageField.getValue().replace("\\", "\\\\").replace("\"", "\\\"");
+    }
+
+    private void runCommand(String command) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.player != null && minecraft.player.connection != null) {
+            minecraft.player.connection.sendCommand(command);
+        }
     }
 
     @Override
@@ -58,7 +111,10 @@ public final class PhoneAppScreen extends Screen {
         graphics.drawCenteredString(font, subtitle, width / 2, top + 76, secondary);
         graphics.fill(left + 20, top + 112, right - 20, top + 185, dark ? 0xFF202938 : 0xFFE1E8F1);
         graphics.drawCenteredString(font, description, width / 2, top + 139, dark ? 0xFFE6EAF2 : 0xFF263247);
-        graphics.drawCenteredString(font, "App-grensesnitt under utvikling", width / 2, top + 177, secondary);
+        if (appId == 0 || appId == 1 || appId == 2) {
+            graphics.drawString(font, "NUMMER", left + 28, top + 192, secondary);
+        }
+        if (appId == 1) graphics.drawString(font, "MELDING", left + 28, top + 229, secondary);
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 
