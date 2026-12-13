@@ -43,39 +43,41 @@ public final class PhoneHomeScreen extends Screen {
 
         // App grid.
         String[][] apps = {
-                {"Telefon", "Meldinger", "Kart", "YouTube"},
-                {"Twitch", "Kamera", "Minegram", "SnapCraft"},
-                {"Nettleser", "App Store", "Musikk", "Innstillinger"}
+                {"Telefon", "Meldinger", "Kontakter", "Samtalelogg"},
+                {"Varsler", "Kart", "YouTube", "Twitch"},
+                {"Kamera", "Minegram", "SnapCraft", "Nettleser"},
+                {"App Store", "Musikk", "Innstillinger", ""}
         };
         int[] colors = {
                 0xFF35B96F, 0xFF3987E8, 0xFF43A6D9, 0xFFE34D4D,
                 0xFF7653C7, 0xFF6D829B, 0xFFB85D91, 0xFFF1C928,
-                0xFF65758B, 0xFF4B9BCE, 0xFF43A88C, 0xFF7B8494
+                0xFF65758B, 0xFF4B9BCE, 0xFF43A88C, 0xFF7B8494,
+                0xFF3987E8, 0xFF6B7280, 0xFFE0A23B, 0xFF65758B
         };
 
         int cellWidth = 66;
-        int cellHeight = 82;
+        int cellHeight = 66;
         int gapX = 8;
         int startX = this.width / 2 - (cellWidth * 4 + gapX * 3) / 2;
-        int startY = top + 111;
+        int startY = top + 101;
 
-        for (int index = 0; index < 12; index++) {
+        for (int index = 0; index < 15; index++) {
             int column = index % 4;
             int row = index / 4;
             int x = startX + column * (cellWidth + gapX);
             int y = startY + row * cellHeight;
 
-            graphics.fill(x + 8, y, x + 58, y + 50, 0xFF252D3B);
-            graphics.fill(x + 9, y + 1, x + 57, y + 49, colors[index]);
-            graphics.drawCenteredString(this.font, appSymbol(index), x + 33, y + 17, 0xFFFFFFFF);
-            graphics.drawCenteredString(this.font, apps[row][column], x + 33, y + 57, PhoneClientConfig.DARK_MODE.get() ? 0xFFE6EAF2 : 0xFF263247);
+            graphics.fill(x + 11, y, x + 55, y + 44, 0xFF252D3B);
+            graphics.fill(x + 12, y + 1, x + 54, y + 43, colors[index]);
+            graphics.drawCenteredString(this.font, appSymbol(index), x + 33, y + 14, 0xFFFFFFFF);
+            graphics.drawCenteredString(this.font, apps[row][column], x + 33, y + 48, PhoneClientConfig.DARK_MODE.get() ? 0xFFE6EAF2 : 0xFF263247);
         }
 
         // Dock.
-        int dockTop = bottom - 72;
+        int dockTop = bottom - 66;
         graphics.fill(left + 15, dockTop, right - 15, bottom - 15, 0xAA30394A);
-        graphics.drawCenteredString(this.font, "Telefon     Meldinger     Kart     Kamera",
-                this.width / 2, dockTop + 26, 0xFFFFFFFF);
+        graphics.drawCenteredString(this.font, "Telefon   SMS   Kontakter   Kamera",
+                this.width / 2, dockTop + 24, 0xFFFFFFFF);
 
         graphics.drawCenteredString(this.font, "ESC  ·  Lukk telefon", this.width / 2, bottom + 15, 0xFF9CA9BD);
         super.render(graphics, mouseX, mouseY, partialTick);
@@ -94,7 +96,10 @@ public final class PhoneHomeScreen extends Screen {
             case 8 -> "⌕";
             case 9 -> "A";
             case 10 -> "♫";
-            case 11 -> "⚙";
+            case 11 -> "⌕";
+            case 12 -> "A";
+            case 13 -> "♫";
+            case 14 -> "⚙";
             default -> "•";
         };
     }
@@ -104,21 +109,21 @@ public final class PhoneHomeScreen extends Screen {
         if (button == 0) {
             int top = (this.height - PHONE_HEIGHT) / 2;
             int startX = this.width / 2 - (66 * 4 + 8 * 3) / 2;
-            int startY = top + 111;
-            for (int index = 0; index < 12; index++) {
+            int startY = top + 101;
+            for (int index = 0; index < 15; index++) {
                 int x = startX + (index % 4) * 74;
-                int y = startY + (index / 4) * 82;
-                if (mouseX >= x && mouseX <= x + 66 && mouseY >= y && mouseY <= y + 74) {
-                    if (index == 11) Minecraft.getInstance().setScreen(new PhoneSettingsScreen(this));
+                int y = startY + (index / 4) * 66;
+                if (mouseX >= x && mouseX <= x + 66 && mouseY >= y && mouseY <= y + 62) {
+                    if (index == 14) Minecraft.getInstance().setScreen(new PhoneSettingsScreen(this));
                     else openApp(index);
                     return true;
                 }
             }
-            int dockTop = top + PHONE_HEIGHT - 72;
-            if (mouseY >= dockTop && mouseY <= dockTop + 57) {
+            int dockTop = top + PHONE_HEIGHT - 66;
+            if (mouseY >= dockTop && mouseY <= dockTop + 51) {
                 int dockIndex = (int) ((mouseX - (this.width / 2.0 - 140)) / 70);
                 if (dockIndex >= 0 && dockIndex < 4) {
-                    openApp(dockIndex);
+                    openApp(dockIndex == 2 ? 2 : dockIndex == 3 ? 8 : dockIndex);
                     return true;
                 }
             }
@@ -127,28 +132,24 @@ public final class PhoneHomeScreen extends Screen {
     }
 
     private void openApp(int index) {
-        String[] names = {"Telefon", "Meldinger", "Kart", "YouTube", "Twitch", "Kamera",
-                "Minegram", "SnapCraft", "Nettleser", "App Store", "Musikk"};
-        String[] subtitles = {"Ring spillere med HMN Phone", "SMS og samtaler", "Finn frem i verden",
-                "Videoer fra verden", "Direktesendinger", "Ta bilder i Minecraft",
-                "Del øyeblikk", "Korte bilder og meldinger", "Søk på nettet", "Finn apper",
-                "Musikk og spillelister"};
-        String[] descriptions = {"Tast inn et nummer eller velg en kontakt", "Samtalene dine og nye meldinger",
-                "Kart og posisjoner", "Se videoer med lyd", "Se direktesendinger",
-                "Kameraet ditt", "Del bilder med andre spillere", "Send bilder til venner",
-                "Nettleser", "Apper til HMN Phone", "Spill av musikk"};
+        String[] names = {"Telefon", "Meldinger", "Kontakter", "Samtalelogg", "Varsler",
+                "Kart", "YouTube", "Twitch", "Kamera", "Minegram", "SnapCraft", "Nettleser",
+                "App Store", "Musikk"};
+        String[] subtitles = {"Ring spillere med HMN Phone", "SMS og samtaler", "Dine lagrede kontakter",
+                "Innkommende og utgående anrop", "Nye meldinger og anrop", "Finn frem i verden",
+                "Videoer fra verden", "Direktesendinger", "Ta bilder i Minecraft", "Del øyeblikk",
+                "Korte bilder og meldinger", "Søk på nettet", "Finn apper", "Musikk og spillelister"};
+        String[] descriptions = {"Tast inn et nummer eller bruk snarveiene", "Send SMS til andre spillere",
+                "Administrer telefonkontaktene dine", "Se hvem du har ringt og hvem som har ringt deg",
+                "Hold oversikt over aktivitet på telefonen", "Kart og posisjoner", "Se videoer med lyd",
+                "Se direktesendinger", "Kameraet ditt", "Del bilder med andre spillere",
+                "Send bilder til venner", "Nettleser", "Apper til HMN Phone", "Spill av musikk"};
         String[][] actions = {
-                {"Tastatur", "Siste anrop", "Talepost"},
-                {"Ny melding", "Innboks", "Sendt"},
-                {"Åpne kart", "Markører"},
-                {"Utforsk videoer", "Abonnementer"},
-                {"Se direktesendinger", "Følger"},
-                {"Ta bilde", "Bilder"},
-                {"Ny publisering", "Aktivitetsfeed"},
-                {"Ta bilde", "Send til kontakt"},
-                {"Søk"},
-                {"Installerte apper", "Butikk"},
-                {"Spilles nå", "Spillelister"}
+                {"Ring", "Siste anrop", "Svar", "Avslutt"}, {"Ny melding", "Innboks", "Sendt"},
+                {"Legg til kontakt", "Fjern kontakt", "Vis kontakter"}, {"Oppdater samtalelogg"},
+                {"Oppdater varsler"}, {"Åpne kart", "Markører"}, {"Utforsk videoer", "Abonnementer"},
+                {"Se direktesendinger", "Følger"}, {"Ta bilde", "Bilder"}, {"Ny publisering", "Aktivitetsfeed"},
+                {"Ta bilde", "Send til kontakt"}, {"Søk"}, {"Installerte apper", "Butikk"}, {"Spilles nå", "Spillelister"}
         };
         Minecraft.getInstance().setScreen(new PhoneAppScreen(this, names[index], subtitles[index],
                 descriptions[index], index, actions[index]));
