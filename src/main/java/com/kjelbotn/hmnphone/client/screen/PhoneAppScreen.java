@@ -181,7 +181,8 @@ public final class PhoneAppScreen extends Screen {
             }
         }
         if (appId == 0 || appId == 1 || appId == 2) graphics.drawString(font, "NUMMER", left + 28, top + 192, secondary);
-        if (appId == 1) graphics.drawString(font, "MELDING", left + 28, top + 229, secondary);\n        if (appId == 1 || appId == 2) graphics.drawString(font, "Trykk på en oppføring for å velge nummer.", left + 24, top + 337, secondary, false);
+        if (appId == 1) graphics.drawString(font, "MELDING", left + 28, top + 229, secondary);
+        if (appId == 1 || appId == 2) graphics.drawString(font, "Trykk på en oppføring for å velge nummer.", left + 24, top + 337, secondary, false);
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 
