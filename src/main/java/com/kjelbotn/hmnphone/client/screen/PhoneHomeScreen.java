@@ -25,10 +25,16 @@ public final class PhoneHomeScreen extends Screen {
     @Override
     protected void init() {
         PhoneNetwork.requestSnapshot(4);
+        lastSnapshotRequest = System.currentTimeMillis();
     }
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        long now = System.currentTimeMillis();
+        if (now - lastSnapshotRequest >= 2500L) {
+            PhoneNetwork.requestSnapshot(4);
+            lastSnapshotRequest = now;
+        }
         this.renderBackground(graphics, mouseX, mouseY, partialTick);
 
         int left = (this.width - PHONE_WIDTH) / 2;
