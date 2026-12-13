@@ -17,7 +17,7 @@ public final class PhoneKeyMappings {
     public static final KeyMapping OPEN_PHONE = new KeyMapping(
             "key.hmnphone.open",
             InputConstants.Type.KEYSYM,
-            GLFW.GLFW_KEY_SEMICOLON,
+            GLFW.GLFW_KEY_APOSTROPHE,
             "key.categories.hmnphone"
     );
 
