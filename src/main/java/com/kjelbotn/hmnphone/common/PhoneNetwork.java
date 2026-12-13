@@ -76,6 +76,7 @@ public final class PhoneNetwork {
             var other = data.getPlayer(incoming ? message.sender() : message.recipient());
             JsonObject item = new JsonObject();
             item.addProperty("name", other == null ? "Ukjent" : other.name());
+            item.addProperty("number", other == null ? "" : other.number().formatted());
             item.addProperty("body", message.body());
             item.addProperty("incoming", incoming);
             item.addProperty("read", message.read());
