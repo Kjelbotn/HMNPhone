@@ -37,8 +37,8 @@ public final class PhoneAppScreen extends Screen {
 
     @Override
     protected void init() {
-        left = (width - 310) / 2;
-        top = (height - 470) / 2;
+        left = width - 330;
+        top = height - 490;
         if (appId >= 0 && appId <= 4) {
             PhoneNetwork.requestSnapshot(appId);
             lastSnapshotRequest = System.currentTimeMillis();
@@ -166,7 +166,6 @@ public final class PhoneAppScreen extends Screen {
             PhoneNetwork.requestSnapshot(appId);
             lastSnapshotRequest = now;
         }
-        renderBackground(graphics, mouseX, mouseY, partialTick);
         int right = left + 310;
         int bottom = top + 470;
         boolean dark = PhoneClientConfig.DARK_MODE.get();
@@ -177,7 +176,7 @@ public final class PhoneAppScreen extends Screen {
         int secondary = dark ? 0xFF9CA9BD : 0xFF647087;
         graphics.drawString(font, "09:41", left + 18, top + 15, 0xFFFFFFFF, false);
         graphics.drawString(font, "HMN", right - 48, top + 15, 0xFFB8C5D8, false);
-        graphics.drawCenteredString(font, appName, width / 2, top + 55, primary);
+        graphics.drawCenteredString(font, appName, left + 155, top + 55, primary);
         graphics.drawCenteredString(font, subtitle, width / 2, top + 76, secondary);
         graphics.fill(left + 20, top + 112, right - 20, top + 185, dark ? 0xFF202938 : 0xFFE1E8F1);
         graphics.drawCenteredString(font, description, width / 2, top + 139, dark ? 0xFFE6EAF2 : 0xFF263247);
