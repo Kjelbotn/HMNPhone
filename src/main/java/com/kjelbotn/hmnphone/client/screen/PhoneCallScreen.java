@@ -28,12 +28,12 @@ public final class PhoneCallScreen extends Screen {
         controlsState = call == null ? "ended" : call.status() + ":" + call.incoming();
 
         if (call == null) {
-            addButton("Lukk", left + 13, top + 180, PhoneUi.WIDTH - 26, 21, this::onClose);
+            addButton("Lukk", left + 13, top + 165, PhoneUi.WIDTH - 26, 18, this::onClose);
         } else if (call.incoming() && "RINGING".equals(call.status())) {
-            addButton("Svar", left + 13, top + 171, 54, 23, () -> PhoneNetwork.sendAction("answer", "", ""));
-            addButton("Avvis", left + 75, top + 171, 54, 23, () -> PhoneNetwork.sendAction("decline", "", ""));
+            addButton("Svar", left + 13, top + 153, 46, 19, () -> PhoneNetwork.sendAction("answer", "", ""));
+            addButton("Avvis", left + 65, top + 153, 46, 19, () -> PhoneNetwork.sendAction("decline", "", ""));
         } else if ("ANSWERED".equals(call.status())) {
-            addButton("Avslutt", left + 13, top + 171, PhoneUi.WIDTH - 26, 23,
+            addButton("Avslutt", left + 13, top + 153, PhoneUi.WIDTH - 26, 19,
                     () -> PhoneNetwork.sendAction("end", "", ""));
         } else if ("RINGING".equals(call.status())) {
             addButton("Avbryt", left + 13, top + 171, PhoneUi.WIDTH - 26, 23,
@@ -63,14 +63,14 @@ public final class PhoneCallScreen extends Screen {
         int secondary = PhoneClientConfig.DARK_MODE.get() ? 0xFF9EADC1 : 0xFF66768C;
 
         if (data == null) {
-            graphics.drawCenteredString(font, "Samtalen er avsluttet", center, top + 105, primary);
+            graphics.drawCenteredString(font, "Samtalen er avsluttet", center, top + 91, primary);
         } else {
-            graphics.drawCenteredString(font, "●", center, top + 72, 0xFF28C477);
-            graphics.drawCenteredString(font, data.name(), center, top + 103, primary);
-            graphics.drawCenteredString(font, data.number(), center, top + 121, secondary);
+            graphics.drawCenteredString(font, "●", center, top + 64, 0xFF28C477);
+            graphics.drawCenteredString(font, data.name(), center, top + 91, primary);
+            graphics.drawCenteredString(font, data.number(), center, top + 108, secondary);
             String state = data.incoming() && "RINGING".equals(data.status()) ? "Innkommende anrop"
                     : "ANSWERED".equals(data.status()) ? "Tilkoblet" : "Ringer…";
-            graphics.drawCenteredString(font, state, center, top + 146, secondary);
+            graphics.drawCenteredString(font, state, center, top + 129, secondary);
         }
         super.render(graphics, mouseX, mouseY, partialTick);
     }
