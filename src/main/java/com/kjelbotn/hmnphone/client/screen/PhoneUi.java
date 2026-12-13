@@ -139,8 +139,11 @@ public final class PhoneUi {
 
     public static void drawAppIcon(GuiGraphics g, Font font, int index, int x, int y, boolean badge) {
         int color = ICON_COLORS[index % ICON_COLORS.length];
-        fillRounded(g, x + 1, y + 2, ICON_SIZE, ICON_SIZE, 6, 0x35000000);
+        fillRounded(g, x + 1, y + 2, ICON_SIZE, ICON_SIZE, 7, 0x35000000);
+        fillRounded(g, x - 1, y - 1, ICON_SIZE + 2, ICON_SIZE + 2, 7, 0x26FFFFFF);
         fillRounded(g, x, y, ICON_SIZE, ICON_SIZE, 6, color);
+        // Soft glass sheen gives the icons depth without a chunky pixel border.
+        fillRounded(g, x + 1, y + 1, ICON_SIZE - 2, 8, 5, 0x25FFFFFF);
         int white = 0xFFFFFFFF;
         int dark = 0xFF263345;
         switch (index) {
