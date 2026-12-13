@@ -162,7 +162,7 @@ public final class PhoneAppScreen extends Screen {
                 case 1 -> PhoneClientData.messages();
                 default -> java.util.List.of();
             };
-            int listY = appId == 1 || appId == 2 ? top + 350 : top + 275;
+            int listY = appId == 1 || appId == 2 ? top + 350 : appId == 4 ? top + 310 : top + 275;
             int maxRows = appId == 3 ? 7 : appId == 1 || appId == 2 ? 4 : 5;
             if (!PhoneClientData.loaded()) {
                 graphics.drawString(font, "Henter data fra serveren…", left + 24, listY, secondary, false);
@@ -175,7 +175,6 @@ public final class PhoneAppScreen extends Screen {
                     graphics.drawString(font, line, left + 24, listY + (i - first) * 15, primary, false);
                 }
             }
-            if (appId == 0) graphics.drawCenteredString(font, "Ditt nummer: " + PhoneClientData.number(), width / 2, top + 205, primary);
         }
         if (appId == 0 || appId == 1 || appId == 2) graphics.drawString(font, "NUMMER", left + 28, top + 192, secondary);
         if (appId == 1) graphics.drawString(font, "MELDING", left + 28, top + 229, secondary);
