@@ -1,0 +1,199 @@
+package com.kjelbotn.hmnphone.client.screen;
+
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.Font;
+
+/** Shared compact phone frame, rounded surfaces and purpose-built app icons. */
+public final class PhoneUi {
+    public static final int WIDTH = 142;
+    public static final int HEIGHT = 262;
+    public static final int MARGIN = 12;
+    public static final int ICON_SIZE = 22;
+    public static final int GRID_START_Y = 50;
+    public static final int GRID_STEP_X = 40;
+    public static final int GRID_STEP_Y = 35;
+
+    private static final int[] ICON_COLORS = {
+            0xFF24B76A, 0xFF2787E8, 0xFF4A9ED8, 0xFF69788E,
+            0xFF9270E8, 0xFF3286A8, 0xFFFF3434, 0xFF7654C8,
+            0xFF6E7E8F, 0xFFDA6AA6, 0xFF35A8A0, 0xFF4B8FBB,
+            0xFF3987D8, 0xFFB76CE0, 0xFF65758A
+    };
+
+    private PhoneUi() {}
+
+    public static int left(int screenWidth) {
+        return screenWidth - WIDTH - MARGIN;
+    }
+
+    public static int top(int screenHeight) {
+        return screenHeight - HEIGHT - MARGIN;
+    }
+
+    public static void drawPhone(GuiGraphics g, Font font, int x, int y, String title, String subtitle, boolean dark) {
+        fillRounded(g, x - 4, y - 4, WIDTH + 8, HEIGHT + 8, 17, 0x90000000);
+        fillRounded(g, x - 2, y - 2, WIDTH + 4, HEIGHT + 4, 17, 0xFF05070B);
+        fillRounded(g, x, y, WIDTH, HEIGHT, 15, dark ? 0xFF111722 : 0xFFEAF0F7);
+        fillRounded(g, x + 3, y + 3, WIDTH - 6, HEIGHT - 6, 13, dark ? 0xFF171F2C : 0xFFF7F9FC);
+
+        // Speaker, front camera and status strip.
+        fillRounded(g, x + WIDTH / 2 - 13, y + 5, 26, 3, 2, 0xFF030508);
+        fillCircle(g, x + WIDTH / 2 + 20, y + 6, 2, 0xFF263346);
+        g.drawString(font, "09:41", x + 10, y + 13, dark ? 0xFFE9EFF8 : 0xFF263247, false);
+        g.drawString(font, "●  Wi-Fi", x + WIDTH - 43, y + 13, dark ? 0xFFE9EFF8 : 0xFF263247, false);
+
+        int primary = dark ? 0xFFF5F7FB : 0xFF172337;
+        int secondary = dark ? 0xFFA9B6C8 : 0xFF64748B;
+        g.drawCenteredString(font, title, x + WIDTH / 2, y + 28, primary);
+        if (subtitle != null && !subtitle.isBlank()) {
+            String line = font.plainSubstrByWidth(subtitle, WIDTH - 18);
+            g.drawCenteredString(font, line, x + WIDTH / 2, y + 40, secondary);
+        }
+        g.drawString(font, "×", x + WIDTH - 13, y + 27, secondary, false);
+    }
+
+    public static void fillRounded(GuiGraphics g, int x, int y, int width, int height, int radius, int color) {
+        if (width <= 0 || height <= 0) return;
+        int r = Math.max(0, Math.min(radius, Math.min(width, height) / 2));
+        if (r == 0) {
+            g.fill(x, y, x + width, y + height, color);
+            return;
+        }
+        for (int row = 0; row < height; row++) {
+            int inset = 0;
+            if (row < r) {
+                double dy = r - row - 0.5;
+                inset = Math.max(0, r - (int) Math.floor(Math.sqrt(Math.max(0.0, r * r - dy * dy))));
+            } else if (row >= height - r) {
+                double dy = row - (height - r) + 0.5;
+                inset = Math.max(0, r - (int) Math.floor(Math.sqrt(Math.max(0.0, r * r - dy * dy))));
+            }
+            g.fill(x + inset, y + row, x + width - inset, y + row + 1, color);
+        }
+    }
+
+    public static void fillCircle(GuiGraphics g, int centerX, int centerY, int radius, int color) {
+        for (int row = -radius; row <= radius; row++) {
+            int half = (int) Math.floor(Math.sqrt(radius * radius - row * row));
+            g.fill(centerX - half, centerY + row, centerX + half + 1, centerY + row + 1, color);
+        }
+    }
+
+    public static void drawAppIcon(GuiGraphics g, Font font, int index, int x, int y, boolean badge) {
+        int color = ICON_COLORS[index % ICON_COLORS.length];
+        fillRounded(g, x, y, ICON_SIZE, ICON_SIZE, 6, color);
+        int white = 0xFFFFFFFF;
+        int dark = 0xFF263345;
+        switch (index) {
+            case 0 -> { // Phone handset.
+                fillRounded(g, x + 5, y + 4, 5, 6, 2, white);
+                fillRounded(g, x + 12, y + 12, 5, 6, 2, white);
+                g.fill(x + 8, y + 8, x + 15, y + 15, white);
+                g.fill(x + 9, y + 9, x + 13, y + 13, color);
+            }
+            case 1 -> { // Message bubble.
+                fillRounded(g, x + 4, y + 5, 14, 11, 3, white);
+                g.fill(x + 5, y + 14, x + 8, y + 18, white);
+                g.fill(x + 7, y + 9, x + 15, y + 10, color);
+                g.fill(x + 7, y + 12, x + 13, y + 13, color);
+            }
+            case 2 -> { // Contact portrait.
+                fillCircle(g, x + 11, y + 7, 4, white);
+                fillRounded(g, x + 4, y + 12, 14, 8, 4, white);
+            }
+            case 3 -> { // Call history clock.
+                fillCircle(g, x + 11, y + 11, 8, white);
+                fillCircle(g, x + 11, y + 11, 6, color);
+                g.fill(x + 10, y + 5, x + 12, y + 12, white);
+                g.fill(x + 11, y + 10, x + 16, y + 12, white);
+            }
+            case 4 -> { // Notification bell.
+                fillRounded(g, x + 6, y + 6, 10, 11, 4, white);
+                g.fill(x + 4, y + 15, x + 18, y + 17, white);
+                fillCircle(g, x + 11, y + 19, 2, white);
+            }
+            case 5 -> { // Map pin.
+                fillCircle(g, x + 11, y + 9, 7, white);
+                fillCircle(g, x + 11, y + 9, 3, color);
+                g.fill(x + 8, y + 13, x + 14, y + 17, white);
+                g.fill(x + 10, y + 16, x + 12, y + 19, white);
+            }
+            case 6 -> { // Video play.
+                fillRounded(g, x + 3, y + 5, 16, 12, 4, white);
+                g.fill(x + 9, y + 8, x + 10, y + 15, color);
+                g.fill(x + 10, y + 9, x + 12, y + 14, color);
+                g.fill(x + 12, y + 10, x + 14, y + 13, color);
+            }
+            case 7 -> { // Live stream / chat.
+                fillRounded(g, x + 4, y + 4, 14, 14, 3, white);
+                g.fill(x + 6, y + 17, x + 9, y + 20, white);
+                g.fill(x + 8, y + 8, x + 10, y + 14, color);
+                g.fill(x + 13, y + 8, x + 15, y + 14, color);
+            }
+            case 8, 9, 10 -> { // Camera, Minegram, SnapCraft.
+                fillRounded(g, x + 3, y + 6, 16, 12, 3, white);
+                fillRounded(g, x + 7, y + 4, 7, 4, 2, white);
+                fillCircle(g, x + 11, y + 12, 5, color);
+                fillCircle(g, x + 11, y + 12, 3, white);
+                fillCircle(g, x + 11, y + 12, 1, color);
+            }
+            case 11 -> { // Browser globe.
+                fillCircle(g, x + 11, y + 11, 8, white);
+                fillCircle(g, x + 11, y + 11, 6, color);
+                g.fill(x + 4, y + 10, x + 18, y + 12, white);
+                g.fill(x + 10, y + 4, x + 12, y + 18, white);
+            }
+            case 12 -> { // App store bag.
+                fillRounded(g, x + 4, y + 7, 14, 12, 3, white);
+                g.fill(x + 7, y + 5, x + 9, y + 9, white);
+                g.fill(x + 13, y + 5, x + 15, y + 9, white);
+                g.fill(x + 8, y + 11, x + 14, y + 13, color);
+            }
+            case 13 -> { // Music note.
+                g.fill(x + 12, y + 4, x + 15, y + 15, white);
+                g.fill(x + 8, y + 6, x + 15, y + 8, white);
+                fillCircle(g, x + 8, y + 16, 4, white);
+                fillCircle(g, x + 15, y + 14, 3, white);
+            }
+            case 14 -> { // Settings gear.
+                fillCircle(g, x + 11, y + 11, 8, white);
+                fillCircle(g, x + 11, y + 11, 4, color);
+                g.fill(x + 10, y + 2, x + 12, y + 5, white);
+                g.fill(x + 10, y + 17, x + 12, y + 20, white);
+                g.fill(x + 2, y + 10, x + 5, y + 12, white);
+                g.fill(x + 17, y + 10, x + 20, y + 12, white);
+            }
+        }
+        if (badge) {
+            fillCircle(g, x + ICON_SIZE - 1, y + 1, 4, 0xFFFF4D57);
+            g.fill(x + ICON_SIZE - 2, y - 2, x + ICON_SIZE, y + 3, 0xFFFF4D57);
+        }
+    }
+
+    public static String appName(int index) {
+        return switch (index) {
+            case 0 -> "Telefon";
+            case 1 -> "Meld.";
+            case 2 -> "Kont.";
+            case 3 -> "Logg";
+            case 4 -> "Varsel";
+            case 5 -> "Kart";
+            case 6 -> "YouTube";
+            case 7 -> "Twitch";
+            case 8 -> "Kamera";
+            case 9 -> "Minegram";
+            case 10 -> "SnapCraft";
+            case 11 -> "Nettleser";
+            case 12 -> "App Store";
+            case 13 -> "Musikk";
+            case 14 -> "Innstill.";
+            default -> "";
+        };
+    }
+
+    public static void drawPillButton(GuiGraphics g, Font font, int x, int y, int width, int height, String label, int color) {
+        fillRounded(g, x, y, width, height, Math.min(6, height / 2), color);
+        String text = font.plainSubstrByWidth(label, width - 8);
+        g.drawCenteredString(font, text, x + width / 2, y + (height - 8) / 2, 0xFFFFFFFF);
+    }
+}
