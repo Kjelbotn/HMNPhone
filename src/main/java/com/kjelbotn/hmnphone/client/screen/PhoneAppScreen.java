@@ -32,10 +32,10 @@ public final class PhoneAppScreen extends Screen {
         int y = top + 210;
         for (int i = 0; i < actions.length; i++) {
             final String action = actions[i];
-            addRenderableWidget(Button.builder(Component.literal(action), button -> {
-                button.setMessage(Component.literal(action + " · Kommer snart"));
-                button.active = false;
-            }).bounds(left + 28, y + i * 38, 254, 30).build());
+            Button appAction = Button.builder(Component.literal(action), button -> {})
+                    .bounds(left + 28, y + i * 38, 254, 30).build();
+            appAction.active = false;
+            addRenderableWidget(appAction);
         }
         addRenderableWidget(Button.builder(Component.literal("‹  Hjem"), button -> onClose())
                 .bounds(left + 28, top + 410, 254, 30).build());
@@ -58,6 +58,7 @@ public final class PhoneAppScreen extends Screen {
         graphics.drawCenteredString(font, subtitle, width / 2, top + 76, secondary);
         graphics.fill(left + 20, top + 112, right - 20, top + 185, dark ? 0xFF202938 : 0xFFE1E8F1);
         graphics.drawCenteredString(font, description, width / 2, top + 139, dark ? 0xFFE6EAF2 : 0xFF263247);
+        graphics.drawCenteredString(font, "App-grensesnitt under utvikling", width / 2, top + 177, secondary);
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 
