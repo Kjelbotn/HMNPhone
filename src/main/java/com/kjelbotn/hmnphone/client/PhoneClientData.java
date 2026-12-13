@@ -16,6 +16,7 @@ public final class PhoneClientData {
     private static List<String> messages = List.of();
     private static List<Message> messageEntries = List.of();
     private static List<String> calls = List.of();
+    private static CurrentCall currentCall;
     private static boolean loaded;
 
     private PhoneClientData() {}
@@ -33,6 +34,12 @@ public final class PhoneClientData {
             calls = read(root.getAsJsonArray("calls"), item ->
                     item.get("direction").getAsString() + " · " + item.get("name").getAsString()
                             + " · " + item.get("status").getAsString());
+            var callJson = root.get("currentCall");
+            currentCall = callJson == null || callJson.isJsonNull() ? null : new CurrentCall(
+                    callJson.getAsJsonObject().get("name").getAsString(),
+                    callJson.getAsJsonObject().get("number").getAsString(),
+                    callJson.getAsJsonObject().get("status").getAsString(),
+                    callJson.getAsJsonObject().get("incoming").getAsBoolean());
             loaded = true;
         } catch (RuntimeException exception) {
             loaded = false;
@@ -73,8 +80,10 @@ public final class PhoneClientData {
     public static List<String> messages() { return messages; }
     public static List<Message> messageEntries() { return messageEntries; }
     public static List<String> calls() { return calls; }
+    public static CurrentCall currentCall() { return currentCall; }
     public static boolean loaded() { return loaded; }
 
+    public record CurrentCall(String name, String number, String status, boolean incoming) {}
     public record Contact(String name, String number) {}
     public record Message(String name, String number, String body, boolean incoming, boolean read, long timestamp) {}
 }
