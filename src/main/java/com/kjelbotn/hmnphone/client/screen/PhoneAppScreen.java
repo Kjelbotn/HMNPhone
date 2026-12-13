@@ -111,6 +111,7 @@ public final class PhoneAppScreen extends Screen {
             return;
         }
         runCommand(prefix + number());
+        PhoneNetwork.requestSnapshot(appId);
     }
 
     private void runMessageCommand() {
@@ -120,6 +121,7 @@ public final class PhoneAppScreen extends Screen {
         }
         runCommand("phone message " + number() + " " + message());
         messageField.setValue("");
+        PhoneNetwork.requestSnapshot(appId);
     }
 
     private void showLocalError(String text) {
