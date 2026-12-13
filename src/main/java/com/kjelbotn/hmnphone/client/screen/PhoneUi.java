@@ -130,12 +130,28 @@ public final class PhoneUi {
                 g.fill(x + 8, y + 8, x + 10, y + 14, color);
                 g.fill(x + 13, y + 8, x + 15, y + 14, color);
             }
-            case 8, 9, 10 -> { // Camera, Minegram, SnapCraft.
+            case 8 -> { // Camera.
                 fillRounded(g, x + 3, y + 6, 16, 12, 3, white);
                 fillRounded(g, x + 7, y + 4, 7, 4, 2, white);
                 fillCircle(g, x + 11, y + 12, 5, color);
                 fillCircle(g, x + 11, y + 12, 3, white);
                 fillCircle(g, x + 11, y + 12, 1, color);
+            }
+            case 9 -> { // Minegram photo / social feed.
+                fillRounded(g, x + 4, y + 4, 12, 12, 3, white);
+                fillCircle(g, x + 13, y + 7, 2, color);
+                g.fill(x + 6, y + 13, x + 9, y + 10, color);
+                g.fill(x + 8, y + 11, x + 15, y + 15, color);
+                g.fill(x + 5, y + 17, x + 16, y + 18, white);
+            }
+            case 10 -> { // SnapCraft ghost.
+                fillRounded(g, x + 5, y + 3, 10, 14, 5, white);
+                g.fill(x + 5, y + 10, x + 15, y + 17, white);
+                g.fill(x + 4, y + 14, x + 7, y + 19, white);
+                g.fill(x + 9, y + 14, x + 12, y + 18, white);
+                g.fill(x + 14, y + 14, x + 17, y + 19, white);
+                fillCircle(g, x + 8, y + 9, 1, color);
+                fillCircle(g, x + 13, y + 9, 1, color);
             }
             case 11 -> { // Browser globe.
                 fillCircle(g, x + 11, y + 11, 8, white);
