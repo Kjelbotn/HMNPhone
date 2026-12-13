@@ -69,7 +69,7 @@ public final class PhoneMessagesScreen extends Screen {
                 : choosingContact ? "Ny melding" : "Meldinger";
         PhoneUi.drawPhone(g, font, left, top, heading, "", dark());
         if (!selectedNumber.isBlank() || choosingContact) {
-            g.drawString(font, "‹", left + 8, top + 27, primary(), false);
+            PhoneUi.drawString(g, font, "‹", left + 8, top + 27, primary(), false);
         }
 
         if (!selectedNumber.isBlank()) {
@@ -83,15 +83,15 @@ public final class PhoneMessagesScreen extends Screen {
     }
 
     private void renderConversationList(GuiGraphics g) {
-        g.drawString(font, "Siste samtaler", left + 10, top + 51, secondary(), false);
+        PhoneUi.drawString(g, font, "Siste samtaler", left + 10, top + 51, secondary(), false);
         PhoneUi.fillCircle(g, left + PhoneUi.WIDTH - 16, top + 55, 8, 0xFF1688F8);
-        g.drawCenteredString(font, "+", left + PhoneUi.WIDTH - 16, top + 50, 0xFFFFFFFF);
+        PhoneUi.drawCenteredString(g, font, "+", left + PhoneUi.WIDTH - 16, top + 50, 0xFFFFFFFF);
 
         List<Conversation> rows = conversations();
         if (rows.isEmpty()) {
-            g.drawCenteredString(font, "Ingen meldinger ennå", left + PhoneUi.WIDTH / 2,
+            PhoneUi.drawCenteredString(g, font, "Ingen meldinger ennå", left + PhoneUi.WIDTH / 2,
                     top + 105, secondary());
-            g.drawCenteredString(font, "Trykk + for å starte en samtale", left + PhoneUi.WIDTH / 2,
+            PhoneUi.drawCenteredString(g, font, "Trykk + for å starte en samtale", left + PhoneUi.WIDTH / 2,
                     top + 121, secondary());
             return;
         }
@@ -101,11 +101,11 @@ public final class PhoneMessagesScreen extends Screen {
             Conversation item = rows.get(i);
             int y = top + 67 + i * 27;
             PhoneUi.fillCircle(g, left + 20, y + 9, 9, avatarColor(item.name()));
-            g.drawCenteredString(font, initials(item.name()), left + 20, y + 5, 0xFFFFFFFF);
+            PhoneUi.drawCenteredString(g, font, initials(item.name()), left + 20, y + 5, 0xFFFFFFFF);
             String name = font.plainSubstrByWidth(item.name(), 58);
             String preview = font.plainSubstrByWidth(item.preview(), 67);
-            g.drawString(font, name, left + 34, y, primary(), false);
-            g.drawString(font, preview, left + 34, y + 12, secondary(), false);
+            PhoneUi.drawString(g, font, name, left + 34, y, primary(), false);
+            PhoneUi.drawString(g, font, preview, left + 34, y + 12, secondary(), false);
             if (i < maxRows - 1) {
                 g.fill(left + 34, y + 25, left + PhoneUi.WIDTH - 8, y + 26,
                         dark() ? 0xFF293446 : 0xFFD9E0E9);
@@ -114,10 +114,10 @@ public final class PhoneMessagesScreen extends Screen {
     }
 
     private void renderContactPicker(GuiGraphics g) {
-        g.drawString(font, "Velg mottaker", left + 10, top + 52, secondary(), false);
+        PhoneUi.drawString(g, font, "Velg mottaker", left + 10, top + 52, secondary(), false);
         List<PhoneClientData.Contact> contacts = PhoneClientData.contactEntries();
         if (contacts.isEmpty()) {
-            g.drawCenteredString(font, "Du har ingen kontakter ennå.", left + PhoneUi.WIDTH / 2,
+            PhoneUi.drawCenteredString(g, font, "Du har ingen kontakter ennå.", left + PhoneUi.WIDTH / 2,
                     top + 106, secondary());
             return;
         }
@@ -126,10 +126,10 @@ public final class PhoneMessagesScreen extends Screen {
             PhoneClientData.Contact contact = contacts.get(i);
             int y = top + 68 + i * 26;
             PhoneUi.fillCircle(g, left + 20, y + 8, 9, avatarColor(contact.name()));
-            g.drawCenteredString(font, initials(contact.name()), left + 20, y + 4, 0xFFFFFFFF);
-            g.drawString(font, font.plainSubstrByWidth(contact.name(), 72),
+            PhoneUi.drawCenteredString(g, font, initials(contact.name()), left + 20, y + 4, 0xFFFFFFFF);
+            PhoneUi.drawString(g, font, font.plainSubstrByWidth(contact.name(), 72),
                     left + 34, y + 3, primary(), false);
-            g.drawString(font, contact.number(), left + 34, y + 14, secondary(), false);
+            PhoneUi.drawString(g, font, contact.number(), left + 34, y + 14, secondary(), false);
             if (i < rows - 1) {
                 g.fill(left + 34, y + 24, left + PhoneUi.WIDTH - 8, y + 25,
                         dark() ? 0xFF293446 : 0xFFD9E0E9);
@@ -143,8 +143,8 @@ public final class PhoneMessagesScreen extends Screen {
                 .toList();
 
         if (messages.isEmpty()) {
-            g.drawCenteredString(font, "iMessage", left + PhoneUi.WIDTH / 2, top + 105, secondary());
-            g.drawCenteredString(font, "Send den første meldingen", left + PhoneUi.WIDTH / 2,
+            PhoneUi.drawCenteredString(g, font, "iMessage", left + PhoneUi.WIDTH / 2, top + 105, secondary());
+            PhoneUi.drawCenteredString(g, font, "Send den første meldingen", left + PhoneUi.WIDTH / 2,
                     top + 120, secondary());
         } else {
             int first = Math.max(0, messages.size() - 5);
@@ -161,7 +161,7 @@ public final class PhoneMessagesScreen extends Screen {
                         : 0xFF087FF5;
                 PhoneUi.fillRounded(g, x, y, bubbleWidth, bubbleHeight, 7, color);
                 int textColor = message.incoming() && !dark() ? 0xFF1D2938 : 0xFFFFFFFF;
-                g.drawString(font, text, x + 6, y + 5, textColor, false);
+                PhoneUi.drawString(g, font, text, x + 6, y + 5, textColor, false);
                 row++;
             }
         }
@@ -169,7 +169,7 @@ public final class PhoneMessagesScreen extends Screen {
         PhoneUi.fillRounded(g, left + 8, top + 178, PhoneUi.WIDTH - 16, 22, 11,
                 dark() ? 0xFF222D3B : 0xFFE3E9F1);
         PhoneUi.fillCircle(g, left + PhoneUi.WIDTH - 17, top + 189, 8, 0xFF1688F8);
-        g.drawCenteredString(font, "↑", left + PhoneUi.WIDTH - 17, top + 184, 0xFFFFFFFF);
+        PhoneUi.drawCenteredString(g, font, "↑", left + PhoneUi.WIDTH - 17, top + 184, 0xFFFFFFFF);
     }
 
     private List<Conversation> conversations() {
