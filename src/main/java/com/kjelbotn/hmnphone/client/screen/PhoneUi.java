@@ -2,6 +2,8 @@ package com.kjelbotn.hmnphone.client.screen;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.Font;
+import net.minecraft.client.Minecraft;
+import java.util.Locale;
 
 /** Shared compact phone frame, rounded surfaces and purpose-built app icons. */
 public final class PhoneUi {
@@ -36,20 +38,43 @@ public final class PhoneUi {
         fillRounded(g, x, y, WIDTH, HEIGHT, 15, dark ? 0xFF111722 : 0xFFEAF0F7);
         fillRounded(g, x + 3, y + 3, WIDTH - 6, HEIGHT - 6, 13, dark ? 0xFF171F2C : 0xFFF7F9FC);
 
-        // Speaker, front camera and status strip.
+        // Speaker, front camera and a live Minecraft-world status bar.
         fillRounded(g, x + WIDTH / 2 - 13, y + 5, 26, 3, 2, 0xFF030508);
         fillCircle(g, x + WIDTH / 2 + 20, y + 6, 2, 0xFF263346);
-        g.drawString(font, "09:41", x + 10, y + 13, dark ? 0xFFE9EFF8 : 0xFF263247, false);
-        g.drawString(font, "●  Wi-Fi", x + WIDTH - 43, y + 13, dark ? 0xFFE9EFF8 : 0xFF263247, false);
+        int statusText = dark ? 0xFFE9EFF8 : 0xFF263247;
+        g.drawString(font, worldClock(), x + 10, y + 13, statusText, false);
+
+        // Cellular signal bars and battery indicator instead of a Wi-Fi label.
+        int signalX = x + WIDTH - 35;
+        for (int bar = 0; bar < 4; bar++) {
+            int barHeight = 3 + bar * 2;
+            fillRounded(g, signalX + bar * 4, y + 19 - barHeight, 2, barHeight, 1, statusText);
+        }
+        fillRounded(g, x + WIDTH - 16, y + 11, 10, 7, 2, statusText);
+        fillRounded(g, x + WIDTH - 14, y + 13, 6, 3, 1, dark ? 0xFF111722 : 0xFFF7F9FC);
+        g.fill(x + WIDTH - 5, y + 13, x + WIDTH - 4, y + 16, statusText);
 
         int primary = dark ? 0xFFF5F7FB : 0xFF172337;
         int secondary = dark ? 0xFFA9B6C8 : 0xFF64748B;
-        g.drawCenteredString(font, title, x + WIDTH / 2, y + 28, primary);
+        if (title != null && !title.isBlank()) {
+            String heading = font.plainSubstrByWidth(title, WIDTH - 34);
+            g.drawCenteredString(font, heading, x + WIDTH / 2, y + 28, primary);
+        }
         if (subtitle != null && !subtitle.isBlank()) {
             String line = font.plainSubstrByWidth(subtitle, WIDTH - 18);
             g.drawCenteredString(font, line, x + WIDTH / 2, y + 40, secondary);
         }
         g.drawString(font, "×", x + WIDTH - 13, y + 27, secondary, false);
+    }
+
+    /** Converts the world's 24,000-tick day cycle to a readable HH:mm clock. */
+    public static String worldClock() {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.level == null) return "--:--";
+        long timeOfDay = Math.floorMod(minecraft.level.getDayTime() + 6_000L, 24_000L);
+        int hour = (int) (timeOfDay / 1_000L);
+        int minute = (int) ((timeOfDay % 1_000L) * 60L / 1_000L);
+        return String.format(Locale.ROOT, "%02d:%02d", hour, minute);
     }
 
     public static void fillRounded(GuiGraphics g, int x, int y, int width, int height, int radius, int color) {
