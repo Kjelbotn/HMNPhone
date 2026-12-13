@@ -51,7 +51,7 @@ public final class PhoneCallScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         PhoneDataCall data = currentCallView();
-        String nextState = data == null ? "ended" : data.status + ":" + data.incoming;
+        String nextState = data == null ? "ended" : data.status() + ":" + data.incoming();
         if (!nextState.equals(controlsState)) {
             clearWidgets();
             init();
@@ -66,13 +66,22 @@ public final class PhoneCallScreen extends Screen {
             graphics.drawCenteredString(font, "Samtalen er avsluttet", center, top + 105, primary);
         } else {
             graphics.drawCenteredString(font, "●", center, top + 72, 0xFF28C477);
-            graphics.drawCenteredString(font, data.name, center, top + 103, primary);
-            graphics.drawCenteredString(font, data.number, center, top + 121, secondary);
-            String state = data.incoming && "RINGING".equals(data.status) ? "Innkommende anrop"
-                    : "ANSWERED".equals(data.status) ? "Tilkoblet" : "Ringer…";
+            graphics.drawCenteredString(font, data.name(), center, top + 103, primary);
+            graphics.drawCenteredString(font, data.number(), center, top + 121, secondary);
+            String state = data.incoming() && "RINGING".equals(data.status()) ? "Innkommende anrop"
+                    : "ANSWERED".equals(data.status()) ? "Tilkoblet" : "Ringer…";
             graphics.drawCenteredString(font, state, center, top + 146, secondary);
         }
         super.render(graphics, mouseX, mouseY, partialTick);
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == 0 && mouseX >= left + PhoneUi.WIDTH - 19 && mouseY >= top + 25 && mouseY <= top + 43) {
+            onClose();
+            return true;
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     private PhoneDataCall currentCallView() {
