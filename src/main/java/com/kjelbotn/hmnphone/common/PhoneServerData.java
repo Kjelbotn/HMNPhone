@@ -109,6 +109,15 @@ public final class PhoneServerData extends SavedData {
                 .toList();
     }
 
+    public long getUnreadMessageCount(UUID player) {
+        return messages.stream().filter(message -> message.recipient().equals(player) && !message.read()).count();
+    }
+
+    public long getMissedCallCount(UUID player) {
+        return calls.stream().filter(call -> call.recipient().equals(player)
+                && (call.status().equals("MISSED_OFFLINE") || call.status().equals("RINGING"))).count();
+    }
+
     public void markMessagesRead(UUID player) {
         boolean changed = false;
         for (int i = 0; i < messages.size(); i++) {
