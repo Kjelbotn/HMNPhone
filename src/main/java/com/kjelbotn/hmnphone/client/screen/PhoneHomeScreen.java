@@ -86,7 +86,7 @@ public final class PhoneHomeScreen extends Screen {
         graphics.drawCenteredString(this.font, "HMN Phone", this.width / 2, top + 49, PhoneClientConfig.DARK_MODE.get() ? 0xFFFFFFFF : 0xFF172033);
         graphics.drawCenteredString(this.font, "Din verden. I lomma.", this.width / 2, top + 66, PhoneClientConfig.DARK_MODE.get() ? 0xFF9CA9BD : 0xFF647087);
         if (PhoneClientData.loaded()) {
-            graphics.drawCenteredString(this.font, PhoneClientData.number(), this.width / 2, top + 83, PhoneClientConfig.DARK_MODE.get() ? 0xFF8290A6 : 0xFF7B8799);
+            graphics.drawCenteredString(this.font, PhoneClientData.phoneName() + "  ·  " + PhoneClientData.number(), this.width / 2, top + 83, PhoneClientConfig.DARK_MODE.get() ? 0xFF8290A6 : 0xFF7B8799);
         }
 
         // App grid.
