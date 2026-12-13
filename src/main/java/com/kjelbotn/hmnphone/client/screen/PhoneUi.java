@@ -172,21 +172,21 @@ public final class PhoneUi {
 
     public static String appName(int index) {
         return switch (index) {
-            case 0 -> "Telefon";
-            case 1 -> "Meld.";
-            case 2 -> "Kont.";
+            case 0 -> "Tlf";
+            case 1 -> "SMS";
+            case 2 -> "Kont";
             case 3 -> "Logg";
             case 4 -> "Varsel";
             case 5 -> "Kart";
-            case 6 -> "YouTube";
+            case 6 -> "YT";
             case 7 -> "Twitch";
-            case 8 -> "Kamera";
-            case 9 -> "Minegram";
-            case 10 -> "SnapCraft";
-            case 11 -> "Nettleser";
-            case 12 -> "App Store";
+            case 8 -> "Foto";
+            case 9 -> "Mineg";
+            case 10 -> "Snap";
+            case 11 -> "Web";
+            case 12 -> "Store";
             case 13 -> "Musikk";
-            case 14 -> "Innstill.";
+            case 14 -> "Innst.";
             default -> "";
         };
     }
