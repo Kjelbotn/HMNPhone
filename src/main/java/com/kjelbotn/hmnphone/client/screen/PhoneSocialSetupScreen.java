@@ -83,6 +83,8 @@ public final class PhoneSocialSetupScreen extends Screen {
             clearWidgets();
             usernameField = null;
             passwordField = null;
+            addRenderableWidget(Button.builder(Component.literal("‹  Hjem"), button -> onClose())
+                    .bounds(left + 13, top + 204, PhoneUi.WIDTH - 26, 17).build());
         }
 
         PhoneUi.drawPhone(graphics, font, left, top, title,
@@ -102,7 +104,7 @@ public final class PhoneSocialSetupScreen extends Screen {
             graphics.drawString(font, "PASSORD", left + 13, top + 108, secondary, false);
             graphics.drawCenteredString(font, "Bruk gjerne et køddepassord.", center, top + 171, 0xFFFFD27A);
             graphics.drawCenteredString(font, "Ikke gjenbruk passord.", center, top + 184, secondary);
-            if (!inlineError.isBlank()) graphics.drawCenteredString(font, inlineError, center, top + 199, 0xFFFF8585);
+            if (!inlineError.isBlank()) graphics.drawCenteredString(font, inlineError, center, top + 194, 0xFFFF8585);
         }
         super.render(graphics, mouseX, mouseY, partialTick);
     }
