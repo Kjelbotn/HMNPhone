@@ -2,6 +2,8 @@ package com.kjelbotn.hmnphone.client;
 
 import org.lwjgl.glfw.GLFW;
 
+import com.mojang.blaze3d.platform.InputConstants;
+
 import com.kjelbotn.hmnphone.HMNPhone;
 
 import net.minecraft.client.KeyMapping;
@@ -14,6 +16,7 @@ import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 public final class PhoneKeyMappings {
     public static final KeyMapping OPEN_PHONE = new KeyMapping(
             "key.hmnphone.open",
+            InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_M,
             "key.categories.hmnphone"
     );
