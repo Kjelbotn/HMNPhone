@@ -17,6 +17,7 @@ import net.minecraft.network.chat.Component;
 public final class PhoneHomeScreen extends Screen {
     private static final int PHONE_WIDTH = 310;
     private static final int PHONE_HEIGHT = 470;
+    private static final int PHONE_MARGIN = 20;
     private long lastSnapshotRequest;
     private enum Stage { OFF, WELCOME, SETUP, HOME }
     private Stage stage = Stage.OFF;
@@ -39,7 +40,9 @@ public final class PhoneHomeScreen extends Screen {
     private void enterSetup() {
         stage = Stage.SETUP;
         clearWidgets();
-        displayNameField = new EditBox(font, width / 2 - 112, height / 2 + 36, 224, 22, Component.literal("Navn"));
+        int panelLeft = width - PHONE_WIDTH - PHONE_MARGIN;
+        int panelTop = height - PHONE_HEIGHT - PHONE_MARGIN;
+        displayNameField = new EditBox(font, panelLeft + 43, panelTop + 154, 224, 22, Component.literal("Navn"));
         displayNameField.setMaxLength(24);
         displayNameField.setHint(Component.literal("Navnet ditt på mobilen"));
         addRenderableWidget(displayNameField);
@@ -61,15 +64,13 @@ public final class PhoneHomeScreen extends Screen {
             PhoneNetwork.requestSnapshot(4);
             lastSnapshotRequest = now;
         }
-        this.renderBackground(graphics, mouseX, mouseY, partialTick);
-
         if (stage == Stage.OFF || stage == Stage.WELCOME || stage == Stage.SETUP) {
             renderOnboarding(graphics, mouseX, mouseY, partialTick);
             return;
         }
 
-        int left = (this.width - PHONE_WIDTH) / 2;
-        int top = (this.height - PHONE_HEIGHT) / 2;
+        int left = this.width - PHONE_WIDTH - PHONE_MARGIN;
+        int top = this.height - PHONE_HEIGHT - PHONE_MARGIN;
         int right = left + PHONE_WIDTH;
         int bottom = top + PHONE_HEIGHT;
 
@@ -83,8 +84,8 @@ public final class PhoneHomeScreen extends Screen {
         graphics.drawString(this.font, "HMN", right - 48, top + 15, 0xFFB8C5D8, false);
 
         // Header and date.
-        graphics.drawCenteredString(this.font, "HMN Phone", this.width / 2, top + 49, PhoneClientConfig.DARK_MODE.get() ? 0xFFFFFFFF : 0xFF172033);
-        graphics.drawCenteredString(this.font, "Din verden. I lomma.", this.width / 2, top + 66, PhoneClientConfig.DARK_MODE.get() ? 0xFF9CA9BD : 0xFF647087);
+        graphics.drawCenteredString(this.font, "HMN Phone", left + PHONE_WIDTH / 2, top + 49, PhoneClientConfig.DARK_MODE.get() ? 0xFFFFFFFF : 0xFF172033);
+        graphics.drawCenteredString(this.font, "Din verden. I lomma.", this.left + PHONE_WIDTH / 2, top + 66, PhoneClientConfig.DARK_MODE.get() ? 0xFF9CA9BD : 0xFF647087);
         if (PhoneClientData.loaded()) {
             graphics.drawCenteredString(this.font, PhoneClientData.phoneName() + "  ·  " + PhoneClientData.number(), this.width / 2, top + 83, PhoneClientConfig.DARK_MODE.get() ? 0xFF8290A6 : 0xFF7B8799);
         }
@@ -140,8 +141,8 @@ public final class PhoneHomeScreen extends Screen {
     }
 
     private void renderOnboarding(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
-        int left = (width - PHONE_WIDTH) / 2;
-        int top = (height - PHONE_HEIGHT) / 2;
+        int left = width - PHONE_WIDTH - PHONE_MARGIN;
+        int top = height - PHONE_HEIGHT - PHONE_MARGIN;
         int right = left + PHONE_WIDTH;
         int bottom = top + PHONE_HEIGHT;
         graphics.fill(left - 4, top - 4, right + 4, bottom + 4, 0xFF08090D);
@@ -205,8 +206,9 @@ public final class PhoneHomeScreen extends Screen {
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button == 0 && stage != Stage.HOME) {
-            int top = (height - PHONE_HEIGHT) / 2;
-            if (stage == Stage.OFF && mouseX >= width / 2 - 45 && mouseX <= width / 2 + 45
+            int panelLeft = width - PHONE_WIDTH - PHONE_MARGIN;
+            int top = height - PHONE_HEIGHT - PHONE_MARGIN;
+            if (stage == Stage.OFF && mouseX >= panelLeft + PHONE_WIDTH / 2 - 45 && mouseX <= panelLeft + PHONE_WIDTH / 2 + 45
                     && mouseY >= top + 240 && mouseY <= top + 325) {
                 stage = PhoneClientData.loaded() && PhoneClientData.setupComplete() ? Stage.HOME : Stage.WELCOME;
                 return true;
@@ -241,8 +243,9 @@ public final class PhoneHomeScreen extends Screen {
             }
         }
         if (button == 0) {
-            int top = (this.height - PHONE_HEIGHT) / 2;
-            int startX = this.width / 2 - (66 * 4 + 8 * 3) / 2;
+            int top = this.height - PHONE_HEIGHT - PHONE_MARGIN;
+            int panelLeft = this.width - PHONE_WIDTH - PHONE_MARGIN;
+            int startX = panelLeft + (PHONE_WIDTH - (66 * 4 + 8 * 3)) / 2;
             int startY = top + 101;
             for (int index = 0; index < 15; index++) {
                 int x = startX + (index % 4) * 74;
@@ -255,7 +258,7 @@ public final class PhoneHomeScreen extends Screen {
             }
             int dockTop = top + PHONE_HEIGHT - 66;
             if (mouseY >= dockTop && mouseY <= dockTop + 51) {
-                int dockIndex = (int) ((mouseX - (this.width / 2.0 - 140)) / 70);
+                int dockIndex = (int) ((mouseX - (panelLeft + 15)) / 70);
                 if (dockIndex >= 0 && dockIndex < 4) {
                     openApp(dockIndex == 2 ? 2 : dockIndex == 3 ? 8 : dockIndex);
                     return true;
